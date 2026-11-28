@@ -231,14 +231,22 @@ dialog {
       padding: 0;
       width: 100%;
       @include darwin {
-        margin-left: var(--spacing-double);
+        text-align: center;
         width: inherit;
       }
       @include maclike {
-        margin-left: var(--spacing-double);
+        text-align: center;
         width: inherit;
       }
       @include ellipsis;
+    }
+    h1:has(+ svg.icon.spin) {
+      @include darwin {
+        padding-right: var(--spacing-maclike);
+      }
+      @include maclike {
+        padding-right: var(--spacing-maclike);
+      }
     }
     @include close-button;
   }
