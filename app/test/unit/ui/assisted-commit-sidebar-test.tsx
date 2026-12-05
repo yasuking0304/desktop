@@ -246,6 +246,8 @@ describe('real assisted Changes sidebar wiring', () => {
           onUpdateCommitOptions={(repo, options) =>
             h.dispatcher.updateCommitOptions(repo, options)
           }
+          supportCopilotMultiLingual={false}
+          copilotConventionalCommitsFormat={false}
         />
       )
     }
@@ -376,6 +378,8 @@ describe('real assisted Changes sidebar wiring', () => {
         onUpdateCommitOptions={(repo, options) =>
           h.dispatcher.updateCommitOptions(repo, options)
         }
+        supportCopilotMultiLingual={false}
+        copilotConventionalCommitsFormat={false}
       />
     )
     t.after(() => view.unmount())

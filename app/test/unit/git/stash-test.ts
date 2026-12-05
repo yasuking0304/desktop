@@ -52,7 +52,7 @@ describe('git/stash', () => {
       const entries = stash.desktopEntries
       assert.equal(entries.length, 1)
       assert.equal(entries[0].branchName, 'master')
-      assert.equal(entries[0].name, 'refs/stash@{0}')
+      assert.equal(entries[0].name, 'refs/stash@{{0}}')
     })
   })
 
@@ -192,7 +192,7 @@ describe('git/stash', () => {
       const repository = await setup(t)
 
       const doesNotExist: IStashEntry = {
-        name: 'refs/stash@{0}',
+        name: 'refs/stash@{{0}}',
         branchName: 'master',
         stashSha: 'xyz',
         tree: 'xyz',

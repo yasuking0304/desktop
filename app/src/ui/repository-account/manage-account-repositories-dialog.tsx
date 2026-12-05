@@ -25,6 +25,7 @@ import { Checkbox, CheckboxValue } from '../lib/checkbox'
 import { TextBox } from '../lib/text-box'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
+import { t } from 'i18next'
 
 interface IManageAccountRepositoriesDialogProps {
   readonly account: Account
@@ -60,14 +61,28 @@ export function describeRepositoryAccount(
 ): string {
   const identity = getRepositoryAccountIdentity(repository)
   if (identity === null) {
-    return 'Unassigned'
+    return t('manage-account-repositories-dialog.unassigned', 'Unassigned')
   }
   if (isSameAccount(account, identity)) {
-    return `@${identity.login} (this account)`
+    return t(
+      'manage-account-repositories-dialog.this-account',
+      '@{{0}} (this account)',
+      {
+        0: identity.login,
+      }
+    )
   }
   return accounts.some(a => isSameAccount(a, identity))
-    ? `@${identity.login}`
-    : `@${identity.login} (signed out)`
+    ? t('manage-account-repositories-dialog.other-account', '@{{0}}', {
+        0: identity.login,
+      })
+    : t(
+        'manage-account-repositories-dialog.signed-out',
+        '@{{0}} (signed out)',
+        {
+          0: identity.login,
+        }
+      )
 }
 
 function matchesFilter(
@@ -318,15 +333,25 @@ export class ManageAccountRepositoriesDialog extends React.Component<
     return (
       <>
         <p>
-          Choose the repositories on {account.friendlyEndpoint} that should use
-          @{account.login} for GitHub API requests and HTTPS authentication.
-          This does not change your Git remotes, author name, or email.
+          {t(
+            'manage-account-repositories-dialog.description',
+            `Choose the repositories on {{0}} that should use
+            @{{1}} for GitHub API requests and HTTPS authentication.
+            This does not change your Git remotes, author name, or email.`,
+            { 0: account.friendlyEndpoint, 1: account.login }
+          )}
         </p>
         <TextBox
           className="account-repositories-filter"
           type="search"
-          placeholder="Filter repositories"
-          ariaLabel="Filter repositories"
+          placeholder={t(
+            'manage-account-repositories-dialog.filter',
+            'Filter repositories'
+          )}
+          ariaLabel={t(
+            'manage-account-repositories-dialog.filter',
+            'Filter repositories'
+          )}
           prefixedIcon={octicons.search}
           value={this.state.filterText}
           onValueChanged={this.onFilterTextChanged}
@@ -335,31 +360,49 @@ export class ManageAccountRepositoriesDialog extends React.Component<
         <div className="account-repositories-box">
           <div className="account-repositories-header">
             <span className="account-repositories-count">
-              {selectedCount} of {total} selected
+              {t(
+                'manage-account-repositories-dialog.n-of-n-selected',
+                '{{0}} of {{1}} selected',
+                { 0: selectedCount, 1: total }
+              )}
             </span>
             <Button size="small" onClick={this.onSelectAll}>
-              Select all
+              {t('manage-account-repositories-dialog.select-all', 'Select all')}
             </Button>
             <Button size="small" onClick={this.onSelectNone}>
-              Select none
+              {t(
+                'manage-account-repositories-dialog.select-none',
+                'Select none'
+              )}
             </Button>
           </div>
           {repositories.length === 0 ? (
             <p className="account-repositories-no-matches">
-              No repositories match your filter.
+              {t(
+                'manage-account-repositories-dialog.no-matches',
+                'No repositories match your filter.'
+              )}
             </p>
           ) : (
             <ul
               className="account-repositories-list"
-              aria-label={`Repositories on ${account.friendlyEndpoint}`}
+              aria-label={t(
+                'manage-account-repositories-dialog.repositories',
+                `Repositories on {{0}}`,
+                { 0: account.friendlyEndpoint }
+              )}
             >
               {repositories.map(this.renderRepository)}
             </ul>
           )}
         </div>
         <p className="account-repositories-note">
-          Unselecting a repository assigned to @{account.login} leaves it
-          unassigned; other unselected repositories keep their current account.
+          {t(
+            'manage-account-repositories-dialog.unselecting-a-repository-assigned',
+            `Unselecting a repository assigned to @{{0}} leaves it
+            unassigned; other unselected repositories keep their current account.`,
+            { 0: account.login }
+          )}
         </p>
       </>
     )
@@ -371,7 +414,11 @@ export class ManageAccountRepositoriesDialog extends React.Component<
     return (
       <Dialog
         id="manage-account-repositories"
-        title={`Manage repositories for @${this.props.account.login}`}
+        title={t(
+          'manage-account-repositories-dialog.title',
+          `Manage repositories for @{{0}}`,
+          { 0: this.props.account.login }
+        )}
         onDismissed={this.props.onDismissed}
         onSubmit={isEmpty ? this.props.onDismissed : this.onSubmit}
         loading={isSubmitting}
@@ -386,7 +433,10 @@ export class ManageAccountRepositoriesDialog extends React.Component<
         ) : (
           <DialogFooter>
             <OkCancelButtonGroup
-              okButtonText="Assign selected"
+              okButtonText={t(
+                'manage-account-repositories-dialog.assign-selected',
+                'Assign selected'
+              )}
               okButtonDisabled={!this.hasChanges}
             />
           </DialogFooter>

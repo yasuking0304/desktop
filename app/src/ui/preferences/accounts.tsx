@@ -55,12 +55,12 @@ export class Accounts extends React.Component<IAccountsProps, {}> {
       <DialogContent className="accounts-tab">
         <div className="accounts-header">
           <div className="accounts-header-text">
-            <h2 id="accounts-heading">Accounts</h2>
+            <h2 id="accounts-heading">{t('account.accounts', 'Accounts')}</h2>
             <p className="accounts-description">
-            {t(
-              'account.render-sign-in',
-              `Sign in to your GitHub.com or GitHub Enterprise account to access your repositories.`
-            )}
+              {t(
+                'account.render-sign-in',
+                `Sign in to your GitHub.com or GitHub Enterprise account to access your repositories.`
+              )}
             </p>
           </div>
           <Button
@@ -69,7 +69,9 @@ export class Accounts extends React.Component<IAccountsProps, {}> {
             ariaHaspopup="menu"
           >
             <Octicon symbol={octicons.plus} />
-            {__DARWIN__ ? t('account.add-account-darwin', 'Add Account') : t('account.add-account', 'Add account')}
+            {__DARWIN__
+              ? t('account.add-account-darwin', 'Add Account')
+              : t('account.add-account', 'Add account')}
             <Octicon symbol={octicons.triangleDown} />
           </Button>
         </div>
@@ -113,9 +115,13 @@ export class Accounts extends React.Component<IAccountsProps, {}> {
         <Button
           className="account-actions-button"
           onClick={this.showAccountMenu(account)}
-          ariaLabel={t('account.actions-aria-label', `Actions for @{{0}}`, { 0: account.login })}
+          ariaLabel={t('account.actions-aria-label', `Actions for @{{0}}`, {
+            0: account.login,
+          })}
           ariaHaspopup="menu"
-          tooltip={t('account.actions-tooltip', `Actions for @{{0}}`, { 0: account.login })}
+          tooltip={t('account.actions-tooltip', `Actions for @{{0}}`, {
+            0: account.login,
+          })}
           applyTooltipAriaDescribedBy={false}
         >
           <Octicon symbol={octicons.kebabHorizontal} />
@@ -142,12 +148,16 @@ export class Accounts extends React.Component<IAccountsProps, {}> {
     return () => {
       const items: ReadonlyArray<IMenuItem> = [
         {
-          label: __DARWIN__ ? t('account.manage-repositories-darwin', 'Manage Repositories…') : t('account.manage-repositories', 'Manage repositories…'),
+          label: __DARWIN__
+            ? t('menu.manage-repositories-darwin', 'Manage Repositories…')
+            : t('menu.manage-repositories', 'Manage repositories…'),
           action: () => this.props.onManageRepositories(account),
         },
         { type: 'separator' },
         {
-          label: __DARWIN__ ? t('account.sign-out-darwin', 'Sign Out') : t('account.sign-out', 'Sign out'),
+          label: __DARWIN__
+            ? t('common.sign-out-darwin', 'Sign Out')
+            : t('common.sign-out', 'Sign out'),
           action: () => this.props.onLogout(account),
         },
       ]

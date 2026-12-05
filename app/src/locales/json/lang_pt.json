@@ -41,17 +41,21 @@
     "check-out-2": "to control the visibility of the link underlines and diff check marks."
   },
   "account": {
+    "accounts": "Accounts",
+    "actions-aria-label": "Actions for @{{0}}",
+    "actions-tooltip": "Actions for @{{0}}",
+    "add-account": "Add account",
+    "add-account-darwin": "Add Account",
+    "no-accounts": "You are not signed in to any accounts.",
     "render-sign-in": "Sign in to your GitHub.com account to access your repositories.",
-    "render-sign-in-enterprise": "If you are using GitHub Enterprise at work. sign in to it to get access to your repositories."
+    "sign-in-github-com": "GitHub.com",
+    "sign-in-github-enterprise": "GitHub Enterprise"
   },
   "account-picker": {
     "account": "Account",
     "choose-account": "Choose an account…",
     "choose-account-darwin": "Choose an Account…",
     "content-title": "Choose an account"
-  },
-  "accounts": {
-    "add-dotcom-account": "Add GitHub.com account"
   },
   "acknowledgements": {
     "about-license-1": " ",
@@ -488,6 +492,7 @@
     "ignore": "Ignore",
     "learn-more": "Learn more",
     "learn-more-about": "Learn more about commit attribution",
+    "managed-identity": "The email in your account's managed commit identity (",
     "open-git-author": "Open Git Author",
     "open-git-settings": "Open git settings",
     "open-git-settings-darwin": "Open Git Settings",
@@ -536,7 +541,9 @@
     "discard": "Discard",
     "do-not-show-message-again": "Do not show this message again",
     "done": "Done",
+    "done-editing": "Done editing",
     "download": "Download {{0}}",
+    "edit": "Edit",
     "email": "Email",
     "enterprise-address": "Enterprise address",
     "error": "Error",
@@ -591,10 +598,6 @@
     "settings-name": "settings",
     "sign-in": "Sign in",
     "sign-in-darwin": "Sign In",
-    "sign-into-1": "Sign into",
-    "sign-into-1-darwin": "Sign Into",
-    "sign-into-2": " ",
-    "sign-into-2-darwin": " ",
     "sign-out": "Sign out",
     "sign-out-darwin": "Sign Out",
     "summary": "Summary",
@@ -642,6 +645,13 @@
     "confirm-abort": "Confirm abort {{0}}",
     "confirm-abort-darwin": "Confirm Abort {{0}}",
     "this-will-take-you-back": "This will take you back to the original branch state and the conflicts you have already resolved will be discarded."
+  },
+  "confirm-account-sign-out": {
+    "clear-assignments": "Clear repository account assignments",
+    "description": "Keep these assignments to use this account when you sign in again, or clear them to choose an account the next time you use these repositories.",
+    "repository-count-plural": "{{2}} repositories are assigned to @{{0}} on @{{1}}. ",
+    "repository-count-singular": "1 repository is assigned to @{{0}} on @{{1}}. ",
+    "title": "Sign out of @{{0}}?"
   },
   "confirm-checkout-commit": {
     "checking-out-a-commit": "Checking out a commit will create a detached HEAD, and you will no longer be on any branch. Are you sure you want to checkout this commit?",
@@ -1169,24 +1179,42 @@
     "author": "Author",
     "cache-git-hook-env-variables": "Cache Git hook environment variables",
     "cache-hook-env-description": "Cache hook environment variables to improve performance. Disable if your hooks rely on frequently changing environment variables.",
+    "commit-identity-desktop-description": "Commits use the identity configured for the repository's assigned account. Unassigned repositories keep using Git configuration.",
+    "commit-identity-git-description": "Commits use your Git name and email, including any repository-specific settings. Changes here update your global Git config, which other apps also use.",
+    "commit-identity-management": "Commit name and email",
+    "custom": "Custom",
     "default-branch": "Default branch",
     "default-branch-name-for-new-repositories": "Default branch name for new repositories",
     "display-escaped-non-ascii-characters": "Display escaped non-ASCII characters in path names\n(recommended to turn off for users in the Asian region)",
+    "done-editing-global-git-identity": "Done editing global Git identity",
+    "edit-global-git-identity": "Edit global Git identity",
     "edit-your-global-git-config-1": "These preferences will ",
     "edit-your-global-git-config-2": " edit your global Git config file",
     "edit-your-global-git-config-3": ".",
     "enable-paths-lt-260-characters": "Enable paths longer than 260 characters on Windows",
+    "external-authorship-description": "Use these identities as Git defaults for repositories tracked by GitHub Desktop, including linked worktrees. Repository-specific Git settings still take precedence. When off, only GitHub Desktop uses these identities.",
+    "from-your-profile": "From your profile",
     "generates-comments-using-copilot": "GitHub Desktop generates commit comments using Copilot's credits. Copilot quota will be reset on {{0}}.",
     "gitHub-default-branch-description-1": "GitHub's default branch name is ",
     "gitHub-default-branch-description-2": ". ",
     "gitHub-default-branch-description-3": "You may want to change it due to different workflows, or because your integrations still require the historical default branch name of ",
     "gitHub-default-branch-description-4": ".",
+    "global-git-configuration": "Global Git configuration",
     "hooks": "Hooks",
     "load-git-hook-env-from-shell": "Load Git hook environment variables from shell",
+    "loading-git-configuration": "Loading Git configuration...",
+    "manage-external-applications": "Manage authorship for external applications",
+    "needs-a-valid-name-and-email": "Needs a valid name and email",
+    "no-email": "No email",
+    "no-managed-identities": "Sign in to an account to configure its commit identity.",
+    "no-name": "No name",
     "other-settings": "Others",
     "settings-related-to-the-path": "Settings related to the path",
     "shell-to-use-when-loading-env": "Shell to use when loading environment",
     "show-copilot-information": "Show Copilot Information",
+    "signed-out": "Signed out",
+    "use-git-configuration": "Use Git configuration",
+    "use-separate-identity": "Use a separate identity for each account",
     "when-enabled-attempt-to-load-env-variables": "When enabled, GitHub Desktop will attempt to load environment variables from your shell when executing Git hooks. This is useful if your Git hooks depend on environment variables set in your shell configuration files, a common practive for version managers such as nvm, rbenv, asdf, etc."
   },
   "git-config": {
@@ -1260,7 +1288,6 @@
     "install-editor-name": "Install {{0}}?",
     "learn-more-about-copilot-1": "Learn more about GitHub Copilot",
     "learn-more-about-copilot-2": ".",
-    "no-editors-found": "No editors found. ",
     "no-other-editors-found": "No other editors found. ",
     "shell": "Shell"
   },
@@ -1296,6 +1323,29 @@
     "error": {
       "the-editor-could-not-be-found": "The editor '{{0}}' could not be found. Please open {{1}} and choose an available editor."
     }
+  },
+  "manage-account-repositories-dialog": {
+    "assign-selected": "Assign selected",
+    "description": "Choose the repositories on {{0}} that should use @{{1}} for GitHub API requests and HTTPS authentication. This does not change your Git remotes, author name, or email.",
+    "filter": "Filter repositories",
+    "n-of-n-selected": "{{0}} of {{1}} selected",
+    "no-matches": "No repositories match your filter.",
+    "other-account": "@{{0}}",
+    "repositories": "Repositories on {{0}}",
+    "select-all": "Select all",
+    "select-none": "Select none",
+    "signed-out": "@{{0}} (signed out)",
+    "this-account": "@{{0}} (this account)",
+    "title": "Manage repositories for @{{0}}",
+    "unassigned": "Unassigned",
+    "unselecting-a-repository-assigned": "Unselecting a repository assigned to @{{0}} leaves it unassigned; other unselected repositories keep their current account."
+  },
+  "managed-commit-identity": {
+    "email-invalid": "Email can’t contain angle brackets or line breaks.",
+    "email-required": "Enter an email.",
+    "name-invalid": "Name can’t consist only of punctuation.",
+    "name-line-breaks": "Name can’t contain line breaks.",
+    "name-required": "Enter a name."
   },
   "menu": {
     "add-local-repository": "Add &local repository…",
@@ -1383,6 +1433,8 @@
     "hide-toggle-changes-filter": "Hide Toggle Chan&ges Filter",
     "install": "Install",
     "install-command-line-tool": "Install Command Line Tool…",
+    "manage-repositories": "Manage repositories…",
+    "manage-repositories-darwin": "Manage Repositories…",
     "merge-into-branch": "&Merge into current branch…",
     "merge-into-branch-darwin": "Merge into Current Branch…",
     "minimize-darwin": "Minimize",
@@ -1986,7 +2038,9 @@
   },
   "repository-settings": {
     "account": "Account",
-    "account-description": "The account used for GitHub API requests and HTTPS authentication. This does not change your Git author name or email.",
+    "account-description-1": "The account used for GitHub API requests and HTTPS authentication.",
+    "account-description-desktop": " This also selects the commit identity used by GitHub Desktop.",
+    "account-description-other": " This does not change your Git author name or email.",
     "account-none": "None (unassigned)",
     "fork-behavior": "Fork behavior",
     "fork-behavior-darwin": "Fork Behavior",
