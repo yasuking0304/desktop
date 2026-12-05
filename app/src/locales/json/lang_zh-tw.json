@@ -41,17 +41,21 @@
     "check-out-2": "來控制連結下劃線和差異複選標記的可見性。"
   },
   "account": {
+    "accounts": "帳戶",
+    "actions-aria-label": "@{{0}} 的操作",
+    "actions-tooltip": "@{{0}} 的操作",
+    "add-account": "添加帳戶",
+    "add-account-darwin": "添加帳戶",
+    "no-accounts": "您尚未登錄任何帳戶。",
     "render-sign-in": "登入到您的 GitHub.com 帳號以存取您的儲存庫。",
-    "render-sign-in-enterprise": "如果您在工作中使用 GitHub Enterprise，請登入以取得對您的儲存庫的存取權限。"
+    "sign-in-github-com": "GitHub.com",
+    "sign-in-github-enterprise": "GitHub Enterprise"
   },
   "account-picker": {
     "account": "帳號",
     "choose-account": "選擇帳號…",
     "choose-account-darwin": "選擇帳號…",
     "content-title": "選擇帳號"
-  },
-  "accounts": {
-    "add-dotcom-account": "新增 GitHub.com 帳號"
   },
   "acknowledgements": {
     "about-license-1": " ",
@@ -488,9 +492,10 @@
     "ignore": "忽視",
     "learn-more": "了解更多",
     "learn-more-about": "詳細了解提交歸因",
+    "managed-identity": "您帳戶的管理式提交身份中的電子郵件 (",
     "open-git-author": "帳戶設定",
-    "open-git-settings": "Open git settings",
-    "open-git-settings-darwin": "Open Git Settings",
+    "open-git-settings": "打開 Git 設定",
+    "open-git-settings-darwin": "打開 Git 設定",
     "repository-settings": "儲存庫設定",
     "update-email": "更新電子郵件",
     "update-email-1": "全域 Git 設定中的電子郵件 (",
@@ -536,7 +541,9 @@
     "discard": "丟棄",
     "do-not-show-message-again": "不再顯示此訊息",
     "done": "結束",
+    "done-editing": "編輯完成",
     "download": "下載 {{0}}",
+    "edit": "編輯",
     "email": "電子郵件",
     "enterprise-address": "Enterprise 位址",
     "error": "錯誤",
@@ -591,10 +598,6 @@
     "settings-name": "設定",
     "sign-in": "登入",
     "sign-in-darwin": "登入",
-    "sign-into-1": "登入",
-    "sign-into-1-darwin": "登入",
-    "sign-into-2": " ",
-    "sign-into-2-darwin": " ",
     "sign-out": "登出登入",
     "sign-out-darwin": "登出登入",
     "summary": "概括",
@@ -642,6 +645,13 @@
     "confirm-abort": "確認中止 {{0}}",
     "confirm-abort-darwin": "確認中止 {{0}}",
     "this-will-take-you-back": "這將使您回到原始分支狀態, 並且您已經解決的衝突將被丟棄。"
+  },
+  "confirm-account-sign-out": {
+    "clear-assignments": "清除儲存庫帳戶指派",
+    "description": "保留這些設定，以便下次登入時使用此帳號; 或者清除設定，讓您在下次使用這些儲存庫時，能重新選擇帳號。",
+    "repository-count-plural": "{{2}} 個儲存庫已於 @{{1}} 指派給 @{{0}}。",
+    "repository-count-singular": "1 個儲存庫已於 @{{1}} 指派給 @{{0}}。",
+    "title": "您要從 @{{0}} 登出嗎?"
   },
   "confirm-checkout-commit": {
     "checking-out-a-commit": "檢出提交將建立一個分離的 HEAD, 並且您將不再位於任何分支上。您確定要檢出此提交嗎",
@@ -1169,24 +1179,42 @@
     "author": "帳戶",
     "cache-git-hook-env-variables": "緩存 Git 鉤子環境變量",
     "cache-hook-env-description": "緩存鉤子環境變量以提高性能。如果您的鉤子依賴於經常變化的環境變量，請禁用此功能。",
+    "commit-identity-desktop-description": "Commits use the identity configured for the repository's assigned account. Unassigned repositories keep using Git configuration.",
+    "commit-identity-git-description": "Commits use your Git name and email, including any repository-specific settings. Changes here update your global Git config, which other apps also use.",
+    "commit-identity-management": "Commit name and email",
+    "custom": "Custom",
     "default-branch": "預設分支",
     "default-branch-name-for-new-repositories": "新儲存庫的預設分支名稱",
     "display-escaped-non-ascii-characters": "顯示路徑名中的轉義非 ASCII 字元\n（建議中國用戶停用此功能）",
+    "done-editing-global-git-identity": "Done editing global Git identity",
+    "edit-global-git-identity": "Edit global Git identity",
     "edit-your-global-git-config-1": "這些首選項將 ",
     "edit-your-global-git-config-2": " 編輯你的全域 Git 設定檔",
     "edit-your-global-git-config-3": "。",
     "enable-paths-lt-260-characters": "在 Windows 系統中啟用長度超過 260 個字元的路徑",
+    "external-authorship-description": "Use these identities as Git defaults for repositories tracked by GitHub Desktop, including linked worktrees. Repository-specific Git settings still take precedence. When off, only GitHub Desktop uses these identities.",
+    "from-your-profile": "From your profile",
     "generates-comments-using-copilot": "GitHub Desktop 使用 Copilot 積分產生提交註解。您的 Copilot 積分將會重設為 {{0}}。",
     "gitHub-default-branch-description-1": "GitHub 的預設分支名稱是 ",
     "gitHub-default-branch-description-2": ". ",
     "gitHub-default-branch-description-3": "您可能想要根據不同的工作流程來更改它, 或者因為您的整合仍然需要歷史預設分支名稱 ",
     "gitHub-default-branch-description-4": "。",
+    "global-git-configuration": "Global Git configuration",
     "hooks": "Hooks",
     "load-git-hook-env-from-shell": "從 shell 載入 Git 鉤子環境變量",
+    "loading-git-configuration": "Loading Git configuration...",
+    "manage-external-applications": "Manage authorship for external applications",
+    "needs-a-valid-name-and-email": "Needs a valid name and email",
+    "no-email": "No email",
+    "no-managed-identities": "Sign in to an account to configure its commit identity.",
+    "no-name": "No name",
     "other-settings": "其他設定",
     "settings-related-to-the-path": "與路徑相關的設定",
     "shell-to-use-when-loading-env": "載入環境時使用的 Shell",
     "show-copilot-information": "Copilot使用状态",
+    "signed-out": "Signed out",
+    "use-git-configuration": "Use Git configuration",
+    "use-separate-identity": "Use a separate identity for each account",
     "when-enabled-attempt-to-load-env-variables": "啟用此功能後，GitHub Desktop 會在執行 Git 鉤子時從 shell 讀取環境變量。當 Git 鉤子依賴於 shell 配置文件中設定的環境變量時，此功能非常有用，而 nvm、rbenv 和 asdf 等版本控制工具通常使用這種方法。"
   },
   "git-config": {
@@ -1260,7 +1288,6 @@
     "install-editor-name": "安裝 {{0}}?",
     "learn-more-about-copilot-1": "Learn more about GitHub Copilot",
     "learn-more-about-copilot-2": ".",
-    "no-editors-found": "未找到編輯器。 ",
     "no-other-editors-found": "未找到編輯器。 ",
     "shell": "Shell"
   },
@@ -1296,6 +1323,29 @@
     "error": {
       "the-editor-could-not-be-found": "找不到編輯器'{{0}}'。請開啟 {{1}} 並選擇一個可用的編輯器。"
     }
+  },
+  "manage-account-repositories-dialog": {
+    "assign-selected": "Assign selected",
+    "description": "Choose the repositories on {{0}} that should use @{{1}} for GitHub API requests and HTTPS authentication. This does not change your Git remotes, author name, or email.",
+    "filter": "Filter repositories",
+    "n-of-n-selected": "{{0}} of {{1}} selected",
+    "no-matches": "No repositories match your filter.",
+    "other-account": "@{{0}}",
+    "repositories": "Repositories on {{0}}",
+    "select-all": "Select all",
+    "select-none": "Select none",
+    "signed-out": "@{{0}} (signed out)",
+    "this-account": "@{{0}} (this account)",
+    "title": "Manage repositories for @{{0}}",
+    "unassigned": "Unassigned",
+    "unselecting-a-repository-assigned": "Unselecting a repository assigned to @{{0}} leaves it unassigned; other unselected repositories keep their current account."
+  },
+  "managed-commit-identity": {
+    "email-invalid": "Email can’t contain angle brackets or line breaks.",
+    "email-required": "Enter an email.",
+    "name-invalid": "Name can’t consist only of punctuation.",
+    "name-line-breaks": "Name can’t contain line breaks.",
+    "name-required": "Enter a name."
   },
   "menu": {
     "add-local-repository": "新增本機儲存庫(&L)…",
@@ -1383,6 +1433,8 @@
     "hide-toggle-changes-filter": "隱藏過濾器(&G)",
     "install": "安裝",
     "install-command-line-tool": "安裝命令列工具…",
+    "manage-repositories": "管理倉庫…",
+    "manage-repositories-darwin": "管理倉庫…",
     "merge-into-branch": "合併到目前分支…(&M)",
     "merge-into-branch-darwin": "合併到目前分支…",
     "minimize-darwin": "最小化",
@@ -1986,7 +2038,9 @@
   },
   "repository-settings": {
     "account": "帳號",
-    "account-description": "此帳號用於 GitHub API 請求及 HTTPS 驗證。這不會變更您的 Git 作者名稱或電子郵件地址。",
+    "account-description-1": "此帳號用於 GitHub API 請求及 HTTPS 驗證。",
+    "account-description-desktop": "這也會選擇 GitHub Desktop 使用的提交身份。",
+    "account-description-other": "這不會變更您的 Git 作者名稱或電子郵件地址。",
     "account-none": "無（未分配）",
     "fork-behavior": "行為",
     "fork-behavior-darwin": "分叉行為",

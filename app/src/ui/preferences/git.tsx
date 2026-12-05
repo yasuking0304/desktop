@@ -246,7 +246,9 @@ export class Git extends React.Component<IGitProps, IGitState> {
   private renderGitConfigAuthorInfo() {
     return (
       <>
-        <h2 id="commit-identity-management">Commit name and email</h2>
+        <h2 id="commit-identity-management">
+          {t('git.commit-identity-management', 'Commit name and email')}
+        </h2>
         <RadioGroup<CommitIdentityMode>
           ariaLabelledBy="commit-identity-management"
           className="commit-identity-mode"
@@ -265,13 +267,24 @@ export class Git extends React.Component<IGitProps, IGitState> {
 
   private renderIdentityModeLabel = (mode: CommitIdentityMode) =>
     mode === 'git'
-      ? 'Use Git configuration'
-      : 'Use a separate identity for each account'
+      ? t('git.use-git-configuration', 'Use Git configuration')
+      : t(
+          'git.use-separate-identity',
+          'Use a separate identity for each account'
+        )
 
   private renderIdentityModeDescription = (mode: CommitIdentityMode) =>
     mode === 'git'
-      ? 'Commits use your Git name and email, including any repository-specific settings. Changes here update your global Git config, which other apps also use.'
-      : "Commits use the identity configured for the repository's assigned account. Unassigned repositories keep using Git configuration."
+      ? t(
+          'git.commit-identity-git-description',
+          `Commits use your Git name and email, including any repository-specific settings.
+           Changes here update your global Git config, which other apps also use.`
+        )
+      : t(
+          'git.commit-identity-desktop-description',
+          `Commits use the identity configured for the repository's assigned account.
+           Unassigned repositories keep using Git configuration.`
+        )
 
   private onManageExternalApplicationsChanged = (
     event: React.FormEvent<HTMLInputElement>
@@ -283,7 +296,10 @@ export class Git extends React.Component<IGitProps, IGitState> {
     return (
       <>
         <Checkbox
-          label="Manage authorship for external applications"
+          label={t(
+            'git.manage-external-applications',
+            'Manage authorship for external applications'
+          )}
           value={
             this.props.manageExternalApplications
               ? CheckboxValue.On
@@ -296,13 +312,21 @@ export class Git extends React.Component<IGitProps, IGitState> {
           id="external-authorship-description"
           className="settings-description"
         >
-          Use these identities as Git defaults for repositories tracked by
-          GitHub Desktop, including linked worktrees. Repository-specific Git
-          settings still take precedence. When off, only GitHub Desktop uses
-          these identities.
+          {t(
+            'git.external-authorship-description',
+            `Use these identities as Git defaults for repositories tracked by
+             GitHub Desktop, including linked worktrees. Repository-specific Git
+             settings still take precedence. When off, only GitHub Desktop uses
+             these identities.`
+          )}
         </p>
         {this.props.managedIdentities.length === 0 ? (
-          <p>Sign in to an account to configure its commit identity.</p>
+          <p>
+            {t(
+              'git.no-managed-identities',
+              'Sign in to an account to configure its commit identity.'
+            )}
+          </p>
         ) : (
           <ul
             className="managed-identity-list"
@@ -346,7 +370,10 @@ export class Git extends React.Component<IGitProps, IGitState> {
             <div className="managed-identity-details">
               {this.props.isLoadingGitConfig ? (
                 <div className="managed-identity-primary">
-                  Loading Git configuration...
+                  {t(
+                    'git.loading-git-configuration',
+                    'Loading Git configuration...'
+                  )}
                 </div>
               ) : (
                 <IdentityNameAndEmail
@@ -358,7 +385,7 @@ export class Git extends React.Component<IGitProps, IGitState> {
                 className="managed-identity-account"
                 id="git-identity-description"
               >
-                Global Git configuration
+                {t('git.global-git-configuration', 'Global Git configuration')}
               </div>
             </div>
             <Button
@@ -369,11 +396,17 @@ export class Git extends React.Component<IGitProps, IGitState> {
               ariaControls={expanded ? 'git-identity-editor' : undefined}
               ariaLabel={
                 expanded
-                  ? 'Done editing global Git identity'
-                  : 'Edit global Git identity'
+                  ? t(
+                      'git.done-editing-global-git-identity',
+                      'Done editing global Git identity'
+                    )
+                  : t(
+                      'git.edit-global-git-identity',
+                      'Edit global Git identity'
+                    )
               }
             >
-              {expanded ? 'Done' : 'Edit'}
+              {expanded ? t('common.done', 'Done') : t('common.edit', 'Edit')}
             </Button>
           </div>
           {expanded && (
@@ -541,7 +574,6 @@ export class Git extends React.Component<IGitProps, IGitState> {
             {
               0: formatDate(new Date(this.props.copilotResetDate), {
                 time: false,
-                dateStyle: 'long',
               }),
             }
           )}
@@ -603,13 +635,18 @@ function ManagedIdentityRow({
             <span className="managed-identity-login">@{login}</span>
             <span className="managed-identity-host">{host}</span>
             {signedOut && (
-              <span className="managed-identity-signed-out">Signed out</span>
+              <span className="managed-identity-signed-out">
+                {t('git.signed-out', 'Signed out')}
+              </span>
             )}
           </div>
           {invalid && !expanded && (
             <div className="managed-identity-attention">
               <Octicon symbol={octicons.stop} />
-              Needs a valid name and email
+              {t(
+                'git.needs-a-valid-name-and-email',
+                'Needs a valid name and email'
+              )}
             </div>
           )}
         </div>
@@ -619,10 +656,12 @@ function ManagedIdentityRow({
           ariaExpanded={expanded}
           ariaControls={expanded ? editorId : undefined}
           ariaLabel={`${
-            expanded ? 'Done editing' : 'Edit'
+            expanded
+              ? t('common.done-editing', 'Done editing')
+              : t('common.edit', 'Edit')
           } @${login} on ${host}`}
         >
-          {expanded ? 'Done' : 'Edit'}
+          {expanded ? t('common.done', 'Done') : t('common.edit', 'Edit')}
         </Button>
       </div>
       {expanded && (
@@ -634,7 +673,7 @@ function ManagedIdentityRow({
         >
           <ManagedIdentityField
             id={`${id}-name`}
-            label="Name"
+            label={t('common.name', 'Name')}
             value={name}
             overridden={identity.nameOverridden}
             error={nameError}
@@ -643,7 +682,7 @@ function ManagedIdentityRow({
           />
           <ManagedIdentityField
             id={`${id}-email`}
-            label="Email"
+            label={t('common.email', 'Email')}
             value={email}
             overridden={identity.emailOverridden}
             error={emailError}
@@ -670,7 +709,7 @@ function IdentityNameAndEmail({
         tooltip={name}
         onlyWhenOverflowed={true}
       >
-        {name.trim().length > 0 ? name : 'No name'}
+        {name.trim().length > 0 ? name : t('git.no-name', 'No name')}
       </TooltippedContent>
       <TooltippedContent
         tagName="span"
@@ -680,7 +719,7 @@ function IdentityNameAndEmail({
         tooltip={email}
         onlyWhenOverflowed={true}
       >
-        {email.trim().length > 0 ? email : 'No email'}
+        {email.trim().length > 0 ? email : t('git.no-email', 'No email')}
       </TooltippedContent>
     </div>
   )
@@ -726,7 +765,9 @@ function ManagedIdentityField({
         </InputError>
       ) : (
         <Caption id={descriptionId}>
-          {overridden ? 'Custom' : 'From your profile'}
+          {overridden
+            ? t('git.custom', 'Custom')
+            : t('git.from-your-profile', 'From your profile')}
         </Caption>
       )}
     </div>

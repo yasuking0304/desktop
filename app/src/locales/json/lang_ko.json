@@ -41,17 +41,21 @@
     "check-out-2": "확인하십시오."
   },
   "account": {
+    "accounts": "계정",
+    "actions-aria-label": "@{{0}}에 대한 조치",
+    "actions-tooltip": "@{{0}} 헤 액션",
+    "add-account": "계정 추가",
+    "add-account-darwin": "계정 추가",
+    "no-accounts": "어떤 계정에도 로그인하지 않았습니다.",
     "render-sign-in": "GitHub.com 계정에 로그인하여 리포지토리에 접근하세요.",
-    "render-sign-in-enterprise": "GitHub Enterprise를 사용 중이라면, 로그인하여 리포지토리에 접근하세요."
+    "sign-in-github-com": "GitHub.com",
+    "sign-in-github-enterprise": "GitHub Enterprise"
   },
   "account-picker": {
     "account": "계정",
     "choose-account": "계정 선택…",
     "choose-account-darwin": "계정 선택…",
     "content-title": "계정 선택"
-  },
-  "accounts": {
-    "add-dotcom-account": "GitHub.com 계정 추가"
   },
   "acknowledgements": {
     "about-license-1": " ",
@@ -488,6 +492,7 @@
     "ignore": "무시",
     "learn-more": "자세한 정보",
     "learn-more-about": "자세한 내용은 커밋 사용자 소개",
+    "managed-identity": "계정의 관리 커밋 ID에 포함된 이메일 주소(",
     "open-git-author": "계정 설정",
     "open-git-settings": "Open git settings",
     "open-git-settings-darwin": "Open Git Settings",
@@ -523,8 +528,8 @@
     "choose": "선택…",
     "clone": "클론",
     "close": "닫기",
-    "commit": "commit",
-    "commits": "commits",
+    "commit": "커밋",
+    "commits": "커밋",
     "committed": "최신 커밋",
     "continue": "다음",
     "copy": "복사",
@@ -536,7 +541,9 @@
     "discard": "파기",
     "do-not-show-message-again": "이 메시지를 향후 표시하지 않음",
     "done": "완료",
+    "done-editing": "편집 완료",
     "download": "{{0}} 다운로드",
+    "edit": "편집",
     "email": "이메일 주소",
     "enterprise-address": "Enterprise 주소",
     "error": "오류",
@@ -591,10 +598,6 @@
     "settings-name": "설정",
     "sign-in": "로그인",
     "sign-in-darwin": "로그인",
-    "sign-into-1": " ",
-    "sign-into-1-darwin": " ",
-    "sign-into-2": "에 로그인",
-    "sign-into-2-darwin": "에 로그인",
     "sign-out": "로그아웃",
     "sign-out-darwin": "로그아웃",
     "summary": "요약",
@@ -642,6 +645,13 @@
     "confirm-abort": "{{0}} 중지 확인",
     "confirm-abort-darwin": "{{0}} 중지 확인",
     "this-will-take-you-back": "중지하면 원래 브랜치 상태로 되돌아가 이미 해결된 충돌이 삭제됩니다."
+  },
+  "confirm-account-sign-out": {
+    "clear-assignments": "리포지토리 계정 할당 지우기",
+    "description": "이 계정을 사용하도록 설정을 유지하거나, 설정을 지워 다음 번 로그인 시 해당 리포지토리를 사용할 계정을 다시 선택할 수 있도록 합니다.",
+    "repository-count-plural": "@{{1}}에서 {{2}}개의 리포지토리가 @{{0}}에 할당되어 있습니다.",
+    "repository-count-singular": "@{{1}}에서 1개의 리포지토리가 @{{0}}에 할당되어 있습니다.",
+    "title": "@{{0}} 계정에서 로그아웃하시겠습니까?"
   },
   "confirm-checkout-commit": {
     "checking-out-a-commit": "커밋을 체크아웃하면 분리된 HEAD가 만들어져 모든 브랜치에 더 이상 존재하지 않습니다. 이 커밋을 체크아웃하시겠습니까?",
@@ -1169,24 +1179,42 @@
     "author": "계정",
     "cache-git-hook-env-variables": "Git 후크의 환경 변수 캐싱",
     "cache-hook-env-description": "성능을 향상시키기 위해 후크 환경 변수를 캐시합니다. 후크가 자주 변경되는 환경 변수에 의존하는 경우 비활성화하십시오.",
+    "commit-identity-desktop-description": "커밋 시, 리포지토리에 할당된 계정에 설정된 ID 정보를 사용합니다. 할당되지 않은 리포지토리의 경우, 기존처럼 Git 설정이 사용됩니다.",
+    "commit-identity-git-description": "커밋 시 리포지토리별 설정이 적용되며, Git에 등록된 이름과 이메일 주소가 사용됩니다. 여기서 변경한 내용은 다른 애플리케이션에서도 참조하는 전역(global) Git 설정에 반영됩니다.",
+    "commit-identity-management": "커밋 이름 및 이메일 주소",
+    "custom": "프로필에서 수정됨",
     "default-branch": "기본 브랜치",
     "default-branch-name-for-new-repositories": "새 리포지토리의 기본 지점 이름",
     "display-escaped-non-ascii-characters": "경로 이름에 이스케이프 된 비 ASCII 문자를 표시합니다 \n(한국 사용자는 끄는 것이 좋습니다)",
+    "done-editing-global-git-identity": "글로벌 Git ID 편집 완료",
+    "edit-global-git-identity": "글로벌 Git ID 편집",
     "edit-your-global-git-config-1": "이 설정은",
     "edit-your-global-git-config-2": "글로벌용 Git 구성 파일 편집",
     "edit-your-global-git-config-3": "할 수 있습니다.",
     "enable-paths-lt-260-characters": "Windows에서 260자 이상의 경로 사용",
+    "external-authorship-description": "여기에서 지정한 ID 정보는 GitHub Desktop에서 관리하는 리포지토리(연결된 워크트리 포함)의 기본 Git 설정으로 사용됩니다. 단, 리포지토리별로 설정된 Git 구성이 우선 적용됩니다. 이 기능을 비활성화하면, 해당 ID 정보는 GitHub Desktop 내에서만 사용됩니다.",
+    "from-your-profile": "프로필에서 가져오기",
     "generates-comments-using-copilot": "GitHub Desktop은 Copilot 크레딧을 사용하여 커밋 주석을 생성합니다. Copilot의 할당량은 {{0}}으로 재설정됩니다.",
     "gitHub-default-branch-description-1": "GitHub의 기본 지점 이름은 ",
     "gitHub-default-branch-description-2": "입니다.",
     "gitHub-default-branch-description-3": "워크플로가 다르거나 통합되는 과정에서 ",
     "gitHub-default-branch-description-4": "이전의 기본 브랜치 이름이 여전히 필요하기 때문에 이를 변경해야 할 수도 있습니다.",
+    "global-git-configuration": "전역 Git 구성",
     "hooks": "후크",
     "load-git-hook-env-from-shell": "쉘에서 Git 후크 환경 변수 로드",
+    "loading-git-configuration": "Git 구성을 불러오는 중...",
+    "manage-external-applications": "외부 애플리케이션 권한 관리",
+    "needs-a-valid-name-and-email": "유효한 이름과 이메일 주소가 필요합니다",
+    "no-email": "이메일 주소가 입력되지 않았습니다",
+    "no-managed-identities": "계정에 로그인하여 커밋 ID를 설정해 주세요.",
+    "no-name": "이름이 입력되지 않았습니다",
     "other-settings": "기타",
     "settings-related-to-the-path": "경로 관련 설정",
     "shell-to-use-when-loading-env": "환경을 로드할 때 사용할 셸",
     "show-copilot-information": "Copilot사용 상황",
+    "signed-out": "로그아웃",
+    "use-git-configuration": "Git 구성 사용",
+    "use-separate-identity": "계정별로 별도의 ID 사용",
     "when-enabled-attempt-to-load-env-variables": "사용하도록 설정하면 GitHub Desktop은 Git 후크를 실행할 때 셸에서 환경 변수를 로드합니다. 이것은 Git 후크가 쉘 설정 파일에 설정된 환경 변수에 의존하는 경우에 유용합니다. nvm, rbenv, asdf 등의 버전 관리 도구에서 일반적으로 사용되는 기술입니다."
   },
   "git-config": {
@@ -1260,7 +1288,6 @@
     "install-editor-name": "{{0}}을(를) 설치하시겠습니까?",
     "learn-more-about-copilot-1": "Learn more about GitHub Copilot",
     "learn-more-about-copilot-2": ".",
-    "no-editors-found": "편집기를 찾을 수 없습니다.",
     "no-other-editors-found": "다른 편집기를 찾을 수 없습니다.",
     "shell": "Shell"
   },
@@ -1296,6 +1323,29 @@
     "error": {
       "the-editor-could-not-be-found": "편집기 '{{0}}'을(를) 찾을 수 없습니다. {{1}}을(를) 열어 사용 가능한 편집기를 선택하세요."
     }
+  },
+  "manage-account-repositories-dialog": {
+    "assign-selected": "선택 항목 할당",
+    "description": "{{0}}의 리포지토리 중 GitHub API 요청 및 HTTPS 인증에 @{{1}} 계정을 사용할 리포지토리를 선택하세요. 이 작업으로 Git 원격 설정, 작성자 이름, 이메일 주소가 변경되지는 않습니다.",
+    "filter": "리포지토리 필터",
+    "n-of-n-selected": "{{0}}/{{1}}개 선택됨",
+    "no-matches": "필터 조건과 일치하는 리포지토리가 없습니다.",
+    "other-account": "@{{0}}",
+    "repositories": "{{0}}의 리포지토리",
+    "select-all": "모두 선택",
+    "select-none": "선택 해제",
+    "signed-out": "@{{0}} (로그아웃)",
+    "this-account": "@{{0}} (이 계정)",
+    "title": "@{{0}}의 리포지토리 관리",
+    "unassigned": "설정되지 않음",
+    "unselecting-a-repository-assigned": "@{{0}}에서 리포지토리 선택을 해제하면, 해당 리포지토리는 GitHub API 요청 및 HTTPS 인증에 더 이상 사용되지 않습니다."
+  },
+  "managed-commit-identity": {
+    "email-invalid": "이메일 주소에는 특수 문자나 줄바꿈 문자를 포함할 수 없습니다.",
+    "email-required": "이메일 주소를 입력해 주세요.",
+    "name-invalid": "이름을 문장 부호만으로 구성할 수 없습니다.",
+    "name-line-breaks": "이름에는 특수 문자나 줄바꿈 문자를 포함할 수 없습니다.",
+    "name-required": "이름을 입력해 주세요."
   },
   "menu": {
     "add-local-repository": "로컬 리포지토리 추가(&L)…",
@@ -1383,6 +1433,8 @@
     "hide-toggle-changes-filter": "필터 숨기기(&G)",
     "install": "설치",
     "install-command-line-tool": "명령줄 도구 추가…",
+    "manage-repositories": "리포지토리 관리…",
+    "manage-repositories-darwin": "리포지토리 관리…",
     "merge-into-branch": "현재 브랜치에 병합(&M)…",
     "merge-into-branch-darwin": "현재 브랜치에 병합…",
     "minimize-darwin": "최소화",
@@ -1986,7 +2038,9 @@
   },
   "repository-settings": {
     "account": "계정",
-    "account-description": "GitHub API 요청 및 HTTPS 인증에 사용되는 계정입니다. 이로 인해 Git의 작성자 이름이나 이메일 주소가 변경되지는 않습니다.",
+    "account-description-1": "GitHub API 요청 및 HTTPS 인증에 사용되는 계정입니다.",
+    "account-description-desktop": " 이를 통해 GitHub Desktop에서 사용되는 커밋 ID도 선택됩니다.",
+    "account-description-other": " 이로 인해 Git의 작성자 이름이나 이메일 주소가 변경되지는 않습니다.",
     "account-none": "없음 (할당되지 않음)",
     "fork-behavior": "포크 동작",
     "fork-behavior-darwin": "포크 동작",

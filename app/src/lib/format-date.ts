@@ -3,7 +3,6 @@ import {
   getDateFormatPreference,
   getTimeFormatPreference,
 } from '../models/formatting-preferences'
-import { getLocale } from '../locales/i18locale'
 import { t } from 'i18next'
 
 interface IFormatDateOptions {

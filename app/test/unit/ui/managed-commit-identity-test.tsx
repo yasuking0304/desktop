@@ -48,6 +48,15 @@ describe('managed authorship preferences', () => {
       enableGitHookEnv: false,
       cacheGitHookEnv: true,
       selectedShell: 'bash',
+      dispatcher: {} as any,
+      coreLongpaths: false,
+      onCoreLongpathsChanged: () => {},
+      coreQuotepath: false,
+      onCoreQuotepathChanged: () => {},
+      copilotResetDate: '',
+      onCopilotResetDateChanged: () => {},
+      copilotLicenseType: 'none',
+      onCopilotLicenseTypeChanged: () => {},
     }
   }
 

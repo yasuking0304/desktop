@@ -425,14 +425,17 @@ export class RepositorySettings extends React.Component<
           ))}
         </Select>
         <p className="repository-account-description">
-          The account used for GitHub API requests and HTTPS authentication.
+          {t(
+            'repository-settings.account-description-1',
+            'The account used for GitHub API requests and HTTPS authentication.'
+          )}
           {this.props.commitIdentitySettings?.mode === 'desktop'
             ? t(
                 'repository-settings.account-description-desktop',
                 ' This also selects the commit identity used by GitHub Desktop.'
               )
             : t(
-                'repository-settings.account-description',
+                'repository-settings.account-description-other',
                 ' This does not change your Git author name or email.'
               )}
         </p>

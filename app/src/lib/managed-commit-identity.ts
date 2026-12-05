@@ -1,6 +1,7 @@
 import { Account, getAccountKey, IAccountIdentity } from '../models/account'
 import { lookupPreferredEmail } from './email'
 import { gitAuthorNameIsValid } from '../ui/lib/identifier-rules'
+import { t } from 'i18next'
 
 /** Whether Git configuration or Desktop's account identities supply authorship. */
 export type CommitIdentityMode = 'git' | 'desktop'
@@ -52,13 +53,19 @@ export function refreshManagedCommitIdentities(
 /** Describe why a managed commit name is invalid, if it is. */
 export function getManagedCommitNameError(name: string): string | undefined {
   if (name.trim().length === 0) {
-    return 'Enter a name.'
+    return t('managed-commit-identity.name-required', 'Enter a name.')
   }
   if (!gitAuthorNameIsValid(name)) {
-    return 'Name can’t consist only of punctuation.'
+    return t(
+      'managed-commit-identity.name-invalid',
+      'Name can’t consist only of punctuation.'
+    )
   }
   if (/[\0\r\n]/.test(name)) {
-    return 'Name can’t contain line breaks.'
+    return t(
+      'managed-commit-identity.name-line-breaks',
+      'Name can’t contain line breaks.'
+    )
   }
   return undefined
 }
@@ -66,10 +73,13 @@ export function getManagedCommitNameError(name: string): string | undefined {
 /** Describe why a managed commit email is invalid, if it is. */
 export function getManagedCommitEmailError(email: string): string | undefined {
   if (email.trim().length === 0) {
-    return 'Enter an email.'
+    return t('managed-commit-identity.email-required', 'Enter an email.')
   }
   if (/[\0\r\n<>]/.test(email)) {
-    return 'Email can’t contain angle brackets or line breaks.'
+    return t(
+      'managed-commit-identity.email-invalid',
+      'Email can’t contain angle brackets or line breaks.'
+    )
   }
   return undefined
 }
