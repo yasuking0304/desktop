@@ -42,6 +42,8 @@ import {
   withoutRepositoryGitAccess,
 } from '../../lib/git/repository-operation'
 import { Repository } from '../../models/repository'
+import { Account, isSameAccount } from '../../models/account'
+import { AccountPicker } from '../account-picker'
 
 /** URL used to provide information about submodules to the user. */
 const submoduleDocsUrl = 'https://gh.io/git-submodules'
@@ -66,6 +68,9 @@ interface ICreateRepositoryProps {
 
   /** Whether the dialog is the top most in the dialog stack */
   readonly isTopMost: boolean
+
+  /** The signed-in accounts the repository can be assigned to. */
+  readonly accounts: ReadonlyArray<Account>
 }
 
 interface ICreateRepositoryState {
@@ -113,6 +118,9 @@ interface ICreateRepositoryState {
    * a new README.md.
    */
   readonly readMeExists: boolean
+
+  /** The account to assign to the repository, or null for no account. */
+  readonly account: Account | null
 }
 
 /** The Create New Repository component. */
@@ -155,6 +163,7 @@ export class CreateRepository extends React.Component<
       isRepository: false,
       readMeExists: false,
       isSubFolderOfRepository: false,
+      account: null,
     }
   }
 
@@ -290,6 +299,7 @@ export class CreateRepository extends React.Component<
       gitIgnore: this.state.gitIgnore,
       license: this.state.license,
       licenses: this.state.licenses,
+      account: this.getSelectedAccount(),
     })
     this.setState({ creating: true })
     try {
@@ -326,6 +336,7 @@ export class CreateRepository extends React.Component<
       | 'gitIgnore'
       | 'license'
       | 'licenses'
+      | 'account'
     >
   ): Promise<Repository | undefined> {
     try {
@@ -365,7 +376,12 @@ export class CreateRepository extends React.Component<
       return
     }
 
-    const repository = repositories[0]
+    // Assign the account before writing any files so that the initial commit
+    // uses its commit identity.
+    const repository =
+      options.account === null
+        ? repositories[0]
+        : await this.assignAccount(repositories[0], options.account)
 
     if (options.createWithReadme) {
       try {
@@ -461,6 +477,31 @@ export class CreateRepository extends React.Component<
     return repository
   }
 
+  /**
+   * Assign the account to the new repository, returning the updated
+   * repository. Creation continues without an account if the assignment
+   * fails.
+   */
+  private async assignAccount(
+    repository: Repository,
+    account: Account
+  ): Promise<Repository> {
+    try {
+      return await this.props.dispatcher.updateRepositoryAccount(
+        repository,
+        account.login,
+        account.endpoint
+      )
+    } catch (e) {
+      log.error(
+        `createRepository: unable to assign @${account.login} to ${repository.path}`,
+        e
+      )
+      this.postCreationError(e)
+      return repository
+    }
+  }
+
   private postCreationError(error: Error): void {
     withoutRepositoryGitAccess(() => this.props.dispatcher.postError(error))
   }
@@ -490,6 +531,41 @@ export class CreateRepository extends React.Component<
   private onLicenseChange = (event: React.FormEvent<HTMLSelectElement>) => {
     const license = event.currentTarget.value
     this.setState({ license })
+  }
+
+  /** The selected account, if it's still signed in. */
+  private getSelectedAccount(): Account | null {
+    const { account } = this.state
+    return account !== null &&
+      this.props.accounts.some(a => isSameAccount(a, account))
+      ? account
+      : null
+  }
+
+  private onSelectedAccountChanged = (account: Account) => {
+    this.setState({ account })
+  }
+
+  private onNoAccountSelected = () => {
+    this.setState({ account: null })
+  }
+
+  private renderAccountPicker() {
+    if (this.props.accounts.length === 0) {
+      return null
+    }
+
+    return (
+      <Row>
+        <AccountPicker
+          accounts={this.props.accounts}
+          selectedAccount={this.getSelectedAccount()}
+          onSelectedAccountChanged={this.onSelectedAccountChanged}
+          onNoAccountSelected={this.onNoAccountSelected}
+          groupByHost={true}
+        />
+      </Row>
+    )
   }
 
   private renderGitIgnores() {
@@ -754,6 +830,8 @@ export class CreateRepository extends React.Component<
               onValueChanged={this.onDescriptionChanged}
             />
           </Row>
+
+          {this.renderAccountPicker()}
 
           {this.renderGitRepositoryError()}
           {this.renderGitRepositorySubFolderMessage()}

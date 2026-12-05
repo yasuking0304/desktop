@@ -25,7 +25,13 @@ import {
   InvalidGitAuthorNameMessage,
 } from '../lib/identifier-rules'
 import { t } from 'i18next'
-import { Account, isSameAccount } from '../../models/account'
+import {
+  Account,
+  IAccountIdentity,
+  getAccountKey,
+  getFriendlyEndpoint,
+  isSameAccount,
+} from '../../models/account'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
 import { Select } from '../lib/select'
@@ -67,7 +73,11 @@ interface IRepositorySettingsState {
   readonly errors?: ReadonlyArray<JSX.Element | string>
   readonly forkContributionTarget: ForkContributionTarget
   readonly isLoadingGitConfig: boolean
-  readonly selectedLogin?: string | null
+  /**
+   * The account chosen for the repository, null for none, or undefined while
+   * the assignment is unchanged.
+   */
+  readonly selectedIdentity?: IAccountIdentity | null
 }
 
 export class RepositorySettings extends React.Component<
@@ -281,19 +291,18 @@ export class RepositorySettings extends React.Component<
       }
 
       case RepositorySettingsTab.GitConfig: {
-        const endpoint = this.props.repository.gitHubRepository?.endpoint
-        const login = this.selectedLogin
+        const selected = this.selectedIdentity
         const identity =
-          endpoint === undefined || login === null
+          selected === null
             ? undefined
             : this.props.commitIdentitySettings?.identities.find(i =>
-                isSameAccount(i, { endpoint, login })
+                isSameAccount(i, selected)
               )
         return (
           <GitConfig
             managedCommitIdentityEnabled={this.usesManagedCommitIdentity}
             managedCommitIdentity={identity}
-            account={this.selectedAccount}
+            account={this.gitConfigAccount}
             gitConfigLocation={this.state.gitConfigLocation}
             onGitConfigLocationChanged={this.onGitConfigLocationChanged}
             name={this.state.committerName}
@@ -312,58 +321,106 @@ export class RepositorySettings extends React.Component<
     }
   }
 
-  private get selectedLogin() {
-    return this.state.selectedLogin === undefined
-      ? this.props.repository.login
-      : this.state.selectedLogin
+  private get selectedIdentity(): IAccountIdentity | null {
+    return this.state.selectedIdentity === undefined
+      ? getRepositoryAccountIdentity(this.props.repository)
+      : this.state.selectedIdentity
   }
 
   private get usesManagedCommitIdentity() {
     return (
       this.props.commitIdentitySettings?.mode === 'desktop' &&
-      this.props.repository.gitHubRepository !== null &&
-      this.selectedLogin !== null
+      this.selectedIdentity !== null
     )
   }
 
   private get selectedAccount() {
-    const endpoint = this.props.repository.gitHubRepository?.endpoint
-    const login = this.selectedLogin
-    return endpoint === undefined
+    const identity = this.selectedIdentity
+    return identity === null
+      ? null
+      : this.props.accounts.find(a => isSameAccount(a, identity)) ?? null
+  }
+
+  /**
+   * The account whose emails Git config suggests: the selected account, or
+   * the default account for an unassigned repository without a GitHub
+   * repository.
+   */
+  private get gitConfigAccount() {
+    return this.selectedIdentity === null &&
+      this.props.repository.gitHubRepository === null
       ? this.props.repositoryAccount
-      : this.props.accounts.find(
-          a => login !== null && isSameAccount(a, { endpoint, login })
-        ) ?? null
+      : this.selectedAccount
+  }
+
+  /**
+   * The accounts the repository can be assigned to: those on its GitHub
+   * repository's host, or any account when it has no GitHub repository.
+   */
+  private get eligibleAccounts() {
+    const endpoint = this.props.repository.gitHubRepository?.endpoint
+    return endpoint === undefined
+      ? this.props.accounts
+      : this.props.accounts.filter(a => a.endpoint === endpoint)
+  }
+
+  /**
+   * The select option value for an account: its login for a GitHub
+   * repository, whose host is implied, or its key otherwise.
+   */
+  private getAccountOptionValue(identity: IAccountIdentity) {
+    return this.props.repository.gitHubRepository === null
+      ? getAccountKey(identity)
+      : identity.login
+  }
+
+  /** Label an account, including its host for repositories without one. */
+  private getAccountLabel(identity: IAccountIdentity) {
+    return this.props.repository.gitHubRepository === null
+      ? `@${identity.login} (${getFriendlyEndpoint(identity.endpoint)})`
+      : `@${identity.login}`
   }
 
   private renderAccount() {
-    const endpoint = this.props.repository.gitHubRepository?.endpoint
-    if (endpoint === undefined) {
+    const identity = this.selectedIdentity
+    const signedOut = identity !== null && this.selectedAccount === null
+
+    if (
+      this.props.repository.gitHubRepository === null &&
+      identity === null &&
+      this.eligibleAccounts.length === 0
+    ) {
       return null
     }
-
-    const accounts = this.props.accounts.filter(a => a.endpoint === endpoint)
-    const login = this.selectedLogin
-    const signedOut = login !== null && this.selectedAccount === null
 
     return (
       <div className="repository-account">
         <Select
           label={t('repository-settings.account', 'Account')}
-          value={this.selectedAccount?.login ?? login ?? ''}
+          value={
+            identity === null
+              ? ''
+              : this.getAccountOptionValue(this.selectedAccount ?? identity)
+          }
           onChange={this.onAccountChanged}
         >
           <option value="">
             {t('repository-settings.account-none', 'None (unassigned)')}
           </option>
-          {signedOut && (
-            <option value={login ?? ''} disabled={true}>
-              @{login} (signed out)
+          {identity !== null && signedOut && (
+            <option
+              value={this.getAccountOptionValue(identity)}
+              disabled={true}
+            >
+              {this.getAccountLabel(identity)} (signed out)
             </option>
           )}
-          {accounts.map(account => (
-            <option key={account.login} value={account.login}>
-              @{account.login}
+          {this.eligibleAccounts.map(account => (
+            <option
+              key={getAccountKey(account)}
+              value={this.getAccountOptionValue(account)}
+            >
+              {this.getAccountLabel(account)}
             </option>
           ))}
         </Select>
@@ -384,7 +441,11 @@ export class RepositorySettings extends React.Component<
   }
 
   private onAccountChanged = (event: React.FormEvent<HTMLSelectElement>) => {
-    this.setState({ selectedLogin: event.currentTarget.value || null })
+    const { value } = event.currentTarget
+    const account = this.eligibleAccounts.find(
+      a => this.getAccountOptionValue(a) === value
+    )
+    this.setState({ selectedIdentity: account ?? null })
   }
 
   private onPublish = () => {
@@ -407,16 +468,26 @@ export class RepositorySettings extends React.Component<
     // URL must refresh the GitHub association for the replacement.
     let repository = this.props.repository
 
+    const { selectedIdentity } = this.state
     if (
-      repository.gitHubRepository !== null &&
-      this.state.selectedLogin !== undefined &&
-      this.state.selectedLogin !== repository.login
+      selectedIdentity !== undefined &&
+      !isSameAccountOrNone(
+        selectedIdentity,
+        getRepositoryAccountIdentity(repository)
+      )
     ) {
       try {
-        repository = await this.props.dispatcher.updateRepositoryAccount(
-          repository,
-          this.state.selectedLogin
-        )
+        repository =
+          repository.gitHubRepository === null && selectedIdentity !== null
+            ? await this.props.dispatcher.updateRepositoryAccount(
+                repository,
+                selectedIdentity.login,
+                selectedIdentity.endpoint
+              )
+            : await this.props.dispatcher.updateRepositoryAccount(
+                repository,
+                selectedIdentity?.login ?? null
+              )
         this.props.dispatcher.incrementMetric(
           'repositoryAccountChangedFromSettingsCount'
         )
@@ -583,4 +654,12 @@ export class RepositorySettings extends React.Component<
   private onCommitterEmailChanged = (committerEmail: string) => {
     this.setState({ committerEmail })
   }
+}
+
+/** Whether both identities are the same account, or both are none. */
+function isSameAccountOrNone(
+  a: IAccountIdentity | null,
+  b: IAccountIdentity | null
+) {
+  return a === null || b === null ? a === b : isSameAccount(a, b)
 }
