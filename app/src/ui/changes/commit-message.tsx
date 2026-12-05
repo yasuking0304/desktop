@@ -17,6 +17,7 @@ import {
   AssistedCommitRunState,
   isAssistedCommitRepositoryLocked,
 } from '../../models/assisted-commit-run'
+import { isRepositoryAffectedByAssistedCommit } from '../../lib/git/repository-operation'
 import {
   assistedCommitRequestsEqual,
   freezeAssistedCommitRequest,
@@ -47,7 +48,6 @@ import {
   isAttributableEmailFor,
   lookupPreferredEmail,
 } from '../../lib/email'
-import { setGlobalConfigValue } from '../../lib/git/config'
 import { Popup, PopupType } from '../../models/popup'
 import { RepositorySettingsTab } from '../repository-settings/repository-settings'
 import { IdealSummaryLength } from '../../lib/wrap-rich-text-commit-message'
@@ -73,7 +73,6 @@ import { formatCommitMessage } from '../../lib/format-commit-message'
 import { useRepoRulesLogic } from '../../lib/helpers/repo-rules'
 import { isDotCom } from '../../lib/endpoint-capabilities'
 import { WorkingDirectoryFileChange } from '../../models/status'
-import { enableHooksEnvironment } from '../../lib/feature-flag'
 import {
   getAccountForCopilot,
   getAccountForCopilotAssistedCommits,
@@ -87,6 +86,8 @@ import {
 } from '../dropdown-select-button'
 import { CSSTransition } from 'react-transition-group'
 import { CopilotCommitPanel } from './copilot-commit-panel'
+import { CommitIdentityMode } from '../../lib/managed-commit-identity'
+import { getRepositoryAccountIdentity } from '../../models/repository'
 
 /** Duration (in milliseconds) of the transition between commit modes */
 const CommitModeTransitionDuration = 300
@@ -126,6 +127,7 @@ interface ICreateCommitOptions {
 }
 
 interface ICommitMessageProps {
+  readonly commitIdentityMode?: CommitIdentityMode
   readonly onCreateCommit: (context: ICommitContext) => Promise<boolean>
   readonly branch: string | null
   readonly commitAuthor: CommitIdentity | null
@@ -245,6 +247,7 @@ interface ICommitMessageProps {
    * the repository state.
    */
   readonly onRefreshAuthor: () => void
+  readonly onUpdateCommitEmail: (email: string) => Promise<void>
 
   readonly onShowPopup: (popup: Popup) => void
   readonly onShowFoldout: (foldout: Foldout) => void
@@ -766,7 +769,8 @@ export class CommitMessage extends React.Component<
       this.props.isGeneratingCommitMessage === true ||
       this.props.isCreatingCopilotAssistedCommits === true ||
       (this.props.assistedCommitState !== undefined &&
-        isAssistedCommitRepositoryLocked(this.props.assistedCommitState))
+        isAssistedCommitRepositoryLocked(this.props.assistedCommitState)) ||
+      isRepositoryAffectedByAssistedCommit(this.props.repository.path)
     )
   }
 
@@ -1156,6 +1160,12 @@ export class CommitMessage extends React.Component<
 
     return (
       <CommitMessageAvatar
+        managedAccount={
+          this.props.commitIdentityMode === 'desktop'
+            ? getRepositoryAccountIdentity(repository) ?? undefined
+            : undefined
+        }
+        managedAccountSignedOut={repositoryAccount == null}
         isActive={!this.isCopilotCommitMode}
         user={avatarUser}
         email={commitAuthor?.email}
@@ -1181,7 +1191,7 @@ export class CommitMessage extends React.Component<
   }
 
   private onUpdateUserEmail = async (email: string) => {
-    await setGlobalConfigValue('user.email', email)
+    await this.props.onUpdateCommitEmail(email)
     this.props.onRefreshAuthor()
   }
 
@@ -1546,24 +1556,22 @@ export class CommitMessage extends React.Component<
       })
     }
 
-    if (enableHooksEnvironment()) {
-      items.push({
-        type: 'checkbox',
-        checked: this.props.skipCommitHooks,
-        enabled: !this.isBusy,
+    items.push({
+      type: 'checkbox',
+      checked: this.props.skipCommitHooks,
+      enabled: !this.isBusy,
         label: __DARWIN__
           ? t(
               'commit-message.bypass-commit-hooks-darwin',
               'Bypass Commit Hooks'
             )
           : t('commit-message.bypass-commit-hooks', 'Bypass Commit hooks'),
-        action: () => {
-          this.updateCommitOptions({
-            skipCommitHooks: !this.props.skipCommitHooks,
-          })
-        },
-      })
-    }
+      action: () => {
+        this.updateCommitOptions({
+          skipCommitHooks: !this.props.skipCommitHooks,
+        })
+      },
+    })
 
     items.push({
       type: 'checkbox',

@@ -83,6 +83,7 @@ import { OpenWithExternalEditor } from './open-with-external-editor/open-with-ex
 import { RepositorySettings } from './repository-settings'
 import { RepositoryAccountDialog } from './repository-account/repository-account-dialog'
 import { ConfirmAccountSignOut } from './repository-account/confirm-account-sign-out'
+import { ManageAccountRepositoriesDialog } from './repository-account/manage-account-repositories-dialog'
 import { AppError } from './app-error'
 import { MissingRepository } from './missing-repository'
 import { AddExistingRepository, CreateRepository } from './add-repository'
@@ -202,7 +203,6 @@ import { AboutTestDialog } from './about/about-test-dialog'
 import { TestCLIActionDialog } from './cli-action/test-cli-action-dialog'
 import { TestCopilotSnapshotCardDialog } from './preferences/test-copilot-snapshot-card-dialog'
 import { TestTokenExpirationDialog } from './preferences/test-token-expiration-dialog'
-import { enableWorktreeSupport } from '../lib/feature-flag'
 import {
   getCopilotAccountCacheKey,
   type CopilotFeature,
@@ -298,6 +298,11 @@ export class App extends React.Component<IAppProps, IAppState> {
   private getOnPopupDismissedFn = memoizeOne((popupId: number) => {
     return () => this.onPopupDismissed(popupId)
   })
+
+  private getLocalRepositories = memoizeOne(
+    (repositories: ReadonlyArray<Repository | CloningRepository>) =>
+      repositories.filter((r): r is Repository => r instanceof Repository)
+  )
 
   public constructor(props: IAppProps) {
     super(props)
@@ -975,10 +980,6 @@ export class App extends React.Component<IAppProps, IAppState> {
   }
 
   private showWorktrees() {
-    if (!enableWorktreeSupport()) {
-      return
-    }
-
     const state = this.state.selectedState
     if (state == null || state.type !== SelectionType.Repository) {
       return
@@ -995,10 +996,6 @@ export class App extends React.Component<IAppProps, IAppState> {
   }
 
   private showCreateWorktree() {
-    if (!enableWorktreeSupport()) {
-      return
-    }
-
     const state = this.state.selectedState
     if (state == null || state.type !== SelectionType.Repository) {
       return
@@ -1731,6 +1728,7 @@ export class App extends React.Component<IAppProps, IAppState> {
         return (
           <Preferences
             key="preferences"
+            commitIdentitySettings={this.state.commitIdentitySettings}
             initialSelectedTab={popup.initialSelectedTab}
             dispatcher={this.props.dispatcher}
             accounts={this.state.accounts}
@@ -1852,6 +1850,17 @@ export class App extends React.Component<IAppProps, IAppState> {
             onDismissed={onPopupDismissedFn}
           />
         )
+      case PopupType.ManageAccountRepositories:
+        return (
+          <ManageAccountRepositoriesDialog
+            key="manage-account-repositories"
+            account={popup.account}
+            accounts={this.state.accounts}
+            repositories={this.getLocalRepositories(this.state.repositories)}
+            dispatcher={this.props.dispatcher}
+            onDismissed={onPopupDismissedFn}
+          />
+        )
       case PopupType.RepositorySettings: {
         const repository = popup.repository
         const state = this.props.repositoryStateManager.get(repository)
@@ -1863,6 +1872,7 @@ export class App extends React.Component<IAppProps, IAppState> {
         return (
           <RepositorySettings
             key={`repository-settings-${repository.hash}`}
+            commitIdentitySettings={this.state.commitIdentitySettings}
             initialSelectedTab={popup.initialSelectedTab}
             remote={state.remote}
             dispatcher={this.props.dispatcher}
@@ -2451,6 +2461,7 @@ export class App extends React.Component<IAppProps, IAppState> {
 
         return (
           <CommitMessageDialog
+            commitIdentityMode={this.state.commitIdentitySettings.mode}
             key="commit-message"
             autocompletionProviders={autocompletionProviders}
             branch={currentBranchName}
@@ -3700,8 +3711,8 @@ export class App extends React.Component<IAppProps, IAppState> {
       onChangeRepositoryAlias: onChangeRepositoryAlias,
       onRemoveRepositoryAlias: onRemoveRepositoryAlias,
       onViewOnGitHub: this.viewOnGitHub,
-      onCreateWorktree: enableWorktreeSupport() ? onCreateWorktree : undefined,
-      onShowWorktrees: enableWorktreeSupport() ? onShowWorktrees : undefined,
+      onCreateWorktree,
+      onShowWorktrees,
       repository: repository,
       shellLabel: this.state.useCustomShell
         ? undefined
@@ -3920,10 +3931,6 @@ export class App extends React.Component<IAppProps, IAppState> {
   }
 
   private renderWorktreeToolbarButton(): JSX.Element | null {
-    if (!enableWorktreeSupport()) {
-      return null
-    }
-
     const selection = this.state.selectedState
 
     if (selection == null || selection.type !== SelectionType.Repository) {
@@ -4081,6 +4088,7 @@ export class App extends React.Component<IAppProps, IAppState> {
     if (selectedState.type === SelectionType.Repository) {
       return (
         <RepositoryView
+          commitIdentityMode={this.state.commitIdentitySettings.mode}
           ref={this.repositoryViewRef}
           // When switching repositories we want to remount the RepositoryView
           // component to reset the scroll positions.
@@ -4341,6 +4349,10 @@ export class App extends React.Component<IAppProps, IAppState> {
       login
     )
     if (userContributions === null) {
+      return
+    }
+
+    if (userContributions.length === 0) {
       // This will prevent unnecessary release note retrieval on every time the
       // app is opened for a non-contributor.
       updateLastThankYou(

@@ -1,8 +1,6 @@
 import '../../locales/i18n'
-import { round } from './round'
 import { t } from 'i18next'
 import { formatCompactNumber } from '../../lib/format-number'
-import { enableFormattingPreferences } from '../../lib/feature-flag'
 
 const units = [
   t('bytes.b', 'B'),
@@ -45,23 +43,17 @@ const units_linux = [
  *                      to, defaults to zero
  */
 export function formatBytes(bytes: number, decimals = 0) {
-  if (enableFormattingPreferences()) {
-    return formatCompactNumber(bytes, {
+  return formatCompactNumber(bytes, 
+    __LINUX__ ? {
       base: 1024,
-      units,
+      units: units_linux,
       decimals,
       unitSeparator: ' ',
-    })
-  }
-
-  // Legacy behavior when feature flag is disabled
-  if (!Number.isFinite(bytes)) {
-    return `${bytes}`
-  }
-  const unitIx = Math.floor(Math.log(Math.abs(bytes)) / Math.log(1024))
-  const value = round(bytes / Math.pow(1024, unitIx), decimals)
-  if (__LINUX__) {
-    return `${value} ${units_linux[unitIx]}`
-  }
-  return `${value} ${units[unitIx]}`
+    } :
+    {
+    base: 1024,
+    units,
+    decimals,
+    unitSeparator: ' ',
+  })
 }

@@ -219,10 +219,7 @@ export class About extends React.Component<IAboutProps> {
           </>
         )
 
-        const absoluteDate = formatDate(lastSuccessfulCheck, {
-          dateStyle: 'full',
-          timeStyle: 'short',
-        })
+        const absoluteDate = formatDate(lastSuccessfulCheck)
 
         return (
           <UpdateInfo

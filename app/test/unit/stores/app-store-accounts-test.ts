@@ -7,7 +7,10 @@ import type { SignInResult } from '../../../src/lib/stores/sign-in-store'
 import { Account } from '../../../src/models/account'
 import { PopupType } from '../../../src/models/popup'
 import type { Popup } from '../../../src/models/popup'
-import { isRepositoryWithGitHubRepository } from '../../../src/models/repository'
+import {
+  isRepositoryWithGitHubRepository,
+  Repository,
+} from '../../../src/models/repository'
 import { createMockAPIRepository } from '../../helpers/mock-api'
 import type { ITestStores } from '../../helpers/app-store-test-harness'
 import type { TestStatsDatabase } from '../../helpers/databases/test-stats-database'
@@ -141,10 +144,67 @@ describe('AppStore repository accounts', () => {
         popups.splice(popups.indexOf(popup), 1)
         return popup
       }
+
       await setImmediate()
     }
     assert.fail(`No ${type} popup`)
   }
+
+  async function waitForRepositorySnapshot(repository: Repository) {
+    for (let attempts = 0; attempts < 100; attempts++) {
+      const current = appStore['repositories'].find(r => r.id === repository.id)
+      if (
+        current?.path === repository.path &&
+        current.login === repository.login &&
+        current.mainWorktreePath === repository.mainWorktreePath
+      ) {
+        return
+      }
+      await setImmediate()
+    }
+    assert.fail('Repository snapshot was not published')
+  }
+
+  it('resolves managed authorship by repository assignment, not signed-in credentials', async () => {
+    const repository = await addRepository('/managed-authorship', 'bob')
+    const unassigned = await addRepository('/unmanaged-authorship', null)
+    assert.equal(
+      appStore.getManagedCommitIdentityForPath(repository.path),
+      undefined
+    )
+    await appStore._updateCommitIdentitySettings('desktop', [
+      {
+        endpoint,
+        login: 'bob',
+        name: 'Managed Bob',
+        email: 'bob@example.com',
+      },
+    ])
+    assert.equal(
+      appStore.getManagedCommitIdentityForPath(repository.path)?.email,
+      'bob@example.com'
+    )
+    assert.equal(
+      appStore.getManagedCommitIdentityForPath(unassigned.path),
+      undefined
+    )
+    await stores.accountsStore.removeAccount(bob)
+    assert.equal(
+      appStore.getManagedCommitIdentityForPath(repository.path)?.name,
+      'Managed Bob'
+    )
+    await stores.accountsStore.addAccount(bob)
+    await appStore._updateRepositoryAccount(repository, 'alice')
+    assert.equal(
+      appStore.getManagedCommitIdentityForPath(repository.path)?.name,
+      'Alice'
+    )
+    await appStore._updateCommitIdentitySettings('git', [])
+    assert.equal(
+      appStore.getManagedCommitIdentityForPath(repository.path),
+      undefined
+    )
+  })
 
   it('deduplicates prompts and persists the selected account', async () => {
     const repository = await addRepository('/unassigned', null)
@@ -167,6 +227,90 @@ describe('AppStore repository accounts', () => {
       r => r.id === repository.id
     )
     assert.equal(persisted?.login, 'bob')
+  })
+
+  it('prefers an exact registered worktree assignment over another checkout’s cached worktree list', async () => {
+    const main = await addRepository('/identity-priority/main', 'alice')
+    const linked = await addRepository('/identity-priority/linked', 'bob')
+    await waitForRepositorySnapshot(linked)
+    const unregisteredPath = '/identity-priority/unregistered'
+    stores.repositoryStateCache.update(main, () => ({
+      worktrees: [linked.path, unregisteredPath].map(path => ({
+        path,
+        head: 'a'.repeat(40),
+        branch: null,
+        isDetached: true,
+        type: 'linked',
+        isLocked: false,
+        isPrunable: false,
+      })),
+    }))
+    await appStore._updateCommitIdentitySettings('desktop', [])
+    try {
+      assert.equal(
+        appStore.getManagedCommitIdentityForPath(linked.path)?.login,
+        'bob'
+      )
+      assert.equal(
+        appStore.getManagedCommitIdentityForPath(unregisteredPath)?.login,
+        'alice'
+      )
+      await waitForRepositorySnapshot(
+        await stores.repositoriesStore.updateRepositoryAccount(linked, null)
+      )
+      assert.equal(
+        appStore.getManagedCommitIdentityForPath(linked.path),
+        undefined
+      )
+      await waitForRepositorySnapshot(
+        await stores.repositoriesStore.updateRepositoryAccount(linked, 'alice')
+      )
+      assert.equal(
+        appStore.getManagedCommitIdentityForPath(linked.path)?.login,
+        'alice'
+      )
+      await waitForRepositorySnapshot(
+        await stores.repositoriesStore.updateRepositoryAccount(linked, 'bob')
+      )
+      assert.equal(
+        appStore.getManagedCommitIdentityForPath(linked.path)?.login,
+        'bob'
+      )
+    } finally {
+      await appStore._updateCommitIdentitySettings('git', [])
+    }
+  })
+
+  it('prefers an exact main checkout over a previously registered linked checkout’s main path', async () => {
+    const linked = await addRepository(
+      '/reverse-identity-priority/linked',
+      'bob'
+    )
+    const mainPath = '/reverse-identity-priority/main'
+    await stores.repositoriesStore.updateRepositoryPath(
+      linked,
+      linked.path,
+      undefined,
+      mainPath
+    )
+    const main = await addRepository(mainPath, 'alice')
+    await waitForRepositorySnapshot(main)
+    await appStore._updateCommitIdentitySettings('desktop', [])
+    try {
+      assert.equal(
+        appStore.getManagedCommitIdentityForPath(main.path)?.login,
+        'alice'
+      )
+      await waitForRepositorySnapshot(
+        await stores.repositoriesStore.updateRepositoryAccount(main, null)
+      )
+      assert.equal(
+        appStore.getManagedCommitIdentityForPath(main.path),
+        undefined
+      )
+    } finally {
+      await appStore._updateCommitIdentitySettings('git', [])
+    }
   })
 
   describe('refreshing pull requests', () => {
@@ -512,4 +656,125 @@ describe('AppStore repository accounts', () => {
       )
     })
   }
+
+  describe('managing repositories after signing in from Account settings', () => {
+    function captureSignIn(t: TestContext) {
+      const signIn: { callback?: (result: SignInResult) => void } = {}
+      t.mock.method(
+        appStore,
+        '_beginDotComSignIn',
+        (callback: (result: SignInResult) => void) => {
+          signIn.callback = callback
+        }
+      )
+      t.mock.method(
+        appStore,
+        '_beginEnterpriseSignIn',
+        (callback: (result: SignInResult) => void) => {
+          signIn.callback = callback
+        }
+      )
+      return signIn
+    }
+
+    async function signIn(
+      t: TestContext,
+      kind: 'dotcom' | 'enterprise',
+      account: Account
+    ) {
+      const captured = captureSignIn(t)
+      await appStore._showAccountSettingsSignIn(kind)
+      await nextPopup(PopupType.SignIn)
+      await stores.accountsStore.addAccount(account)
+      captured.callback?.({ kind: 'success', account })
+      // Give the asynchronous offer as long as nextPopup allows to settle.
+      for (let i = 0; i < 100; i++) {
+        await setImmediate()
+      }
+    }
+
+    function managePopups() {
+      return popups.filter(p => p.type === PopupType.ManageAccountRepositories)
+    }
+
+    it('offers repositories on the host to a previously unknown account', async t => {
+      await addRepository('/manage-new-account', null)
+      const dave = new Account('dave', endpoint, 'dave-token', [], '', 4, '')
+      t.after(() => stores.accountsStore.removeAccount(dave))
+
+      await signIn(t, 'dotcom', dave)
+
+      const popup = await nextPopup(PopupType.ManageAccountRepositories)
+      assert.equal(
+        popup.type === PopupType.ManageAccountRepositories &&
+          popup.account.login,
+        'dave'
+      )
+    })
+
+    it('does not offer repositories when an existing account refreshes credentials', async t => {
+      const refreshed = new Account(
+        'alice',
+        endpoint,
+        'alice-token',
+        [],
+        '',
+        1,
+        'Alice'
+      )
+      await signIn(t, 'dotcom', refreshed)
+      assert.deepEqual(managePopups(), [])
+    })
+
+    it('does not offer repositories when the host has none', async t => {
+      const erin = new Account(
+        'erin',
+        'https://empty.example.com/api/v3',
+        'erin-token',
+        [],
+        '',
+        5,
+        ''
+      )
+      t.after(() => stores.accountsStore.removeAccount(erin))
+      await signIn(t, 'enterprise', erin)
+      assert.deepEqual(managePopups(), [])
+    })
+
+    it('assigns selected repositories and keeps unselected associations', async () => {
+      const unassigned = await addRepository('/bulk-unassigned', null)
+      const onBob = await addRepository('/bulk-bob', 'bob')
+      const onAlice = await addRepository('/bulk-alice', 'alice')
+      const untouched = await addRepository('/bulk-untouched', 'bob')
+      const openGitStore = appStore['gitStoreCache'].get(onBob)
+
+      await appStore._updateAccountRepositories(
+        alice,
+        new Set([unassigned.id, onBob.id, onAlice.id]),
+        new Set([unassigned.id, onBob.id])
+      )
+
+      const logins = new Map(
+        (await stores.repositoriesStore.getAll()).map(r => [r.id, r.login])
+      )
+      assert.equal(logins.get(unassigned.id), 'alice')
+      assert.equal(logins.get(onBob.id), 'alice')
+      assert.equal(logins.get(onAlice.id), null)
+      assert.equal(logins.get(untouched.id), 'bob')
+      assert.equal(openGitStore.repository.login, 'alice')
+    })
+
+    it('refuses to assign repositories to a signed-out account', async () => {
+      const repository = await addRepository('/bulk-signed-out', null)
+      const ghost = new Account('ghost', endpoint, 'token', [], '', 9, '')
+      await assert.rejects(
+        appStore._updateAccountRepositories(
+          ghost,
+          new Set([repository.id]),
+          new Set([repository.id])
+        ),
+        /@ghost is no longer signed in/
+      )
+    })
+  })
 })
