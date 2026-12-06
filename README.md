@@ -14,8 +14,8 @@ uses [React](https://reactjs.org/).
     For the MacOS version, please execute the included "setenv_lang_macos.sh" after installation.
 You only need to run it once.
 
- - [Windows(x64)](https://github.com/yasuking0304/desktop/releases/download/original-3.7.0/GitHubDesktopSetup-x64.exe)
- - [Linux(x64-AppImage)](https://github.com/yasuking0304/desktop/releases/download/original-3.7.0/GitHubDesktop-linux-x86_64-3.7.0.AppImage)
+ - [Windows(x64)](https://github.com/yasuking0304/desktop/releases/download/original-3.7.2/GitHubDesktopSetup-x64.exe)
+ - [Linux(x64-AppImage)](https://github.com/yasuking0304/desktop/releases/download/original-3.7.2/GitHubDesktop-linux-x86_64-3.7.2.AppImage)
 
 [Click here for details (This site is only available in Japanese)](https://github.com/yasuking0304/desktop/wiki)
 
