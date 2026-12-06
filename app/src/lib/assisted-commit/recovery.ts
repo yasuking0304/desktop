@@ -139,7 +139,7 @@ export function createAssistedCommitRecovery(
     if (
       run?.id !== runId ||
       !run.finished ||
-      (run.lease === undefined && owner.selectionReaders.has(repository.id)) ||
+      (run.lease === undefined && run.selectionReaders.size > 0) ||
       state.kind !== 'error' ||
       state.retry === null ||
       (state.retry === 'recovery' && run.lease === undefined)
@@ -251,10 +251,18 @@ export function createAssistedCommitRecovery(
           retryToken: capability,
         })
       }
+      const previousError = state.error.underlyingError
+      const baseError =
+        previousError instanceof AggregateError &&
+        previousError.message ===
+          'Assisted commit recovery still needs attention' &&
+        previousError.errors.length > 0
+          ? previousError.errors[0]
+          : state.error
       owner.fail(
         run,
         new AggregateError(
-          [state.error, error],
+          [baseError, error],
           'Assisted commit recovery still needs attention'
         ),
         run.recoveryCapability !== undefined || run.cleanupPending
@@ -302,7 +310,7 @@ export function createAssistedCommitRecovery(
       state.kind !== 'error' ||
       state.runId !== runId ||
       run?.finished === false ||
-      owner.selectionReaders.has(repository.id) ||
+      (run?.selectionReaders.size ?? 0) > 0 ||
       state.retry !== null
     ) {
       return

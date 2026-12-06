@@ -113,9 +113,9 @@ async function assignedAccountHarness(t: TestContext) {
 }
 
 describe('assisted runs with repository-assigned accounts', () => {
-  for (const withdrawRollout of [false, true]) {
-    it(`uses an account rollout outside preview and ${
-      withdrawRollout ? 'revokes' : 'retains'
+  for (const withdrawPreview of [false, true]) {
+    it(`uses preview access and ${
+      withdrawPreview ? 'revokes' : 'retains'
     } its prepared intent`, async t => {
       const source = await seed(t, { file: 'before\n' })
       await writeFile(join(source.path, 'file'), 'selected\n')
@@ -138,22 +138,21 @@ describe('assisted runs with repository-assigned accounts', () => {
       )
       h.stores.accountsStore['credentials'].inheritSession(original, account)
       h.appStore['accounts'] = [account]
-      delete process.env.GITHUB_DESKTOP_PREVIEW_FEATURES
       assert.equal(await h.assisted.context.isAvailable(repository), true)
       const prepared = await h.dispatcher.prepareCopilotAssistedCommitRequest(
         repository,
         h.request(repository)
       )
-      if (withdrawRollout) {
-        h.appStore['accounts'] = [original]
+      if (withdrawPreview) {
+        delete process.env.GITHUB_DESKTOP_PREVIEW_FEATURES
       }
       const outcome = await h.dispatcher.createCopilotAssistedCommits(
         repository,
         prepared
       )
-      assert.equal(outcome.kind, withdrawRollout ? 'error' : 'local-ready')
-      assert.equal(h.propose.mock.callCount(), withdrawRollout ? 0 : 1)
-      assert.equal(await count(repository), withdrawRollout ? 1 : 2)
+      assert.equal(outcome.kind, withdrawPreview ? 'error' : 'local-ready')
+      assert.equal(h.propose.mock.callCount(), withdrawPreview ? 0 : 1)
+      assert.equal(await count(repository), withdrawPreview ? 1 : 2)
     })
   }
 
@@ -1056,5 +1055,75 @@ describe('assisted run account and BYOK authorization', () => {
       index
     )
     assert.strictEqual(h.commits.mock.callCount(), 0)
+  })
+
+  it('refreshes assistedCommitAvailable when accounts update after startup status load', async t => {
+    const source = await seed(t, { file: 'before\n' })
+    const h = await createAssistedCommitRunHarness(t)
+    h.appStore['updateCopilotModelsForCurrentAccount'] = () => {}
+    h.appStore['updateCopilotQuotaSnapshotsForCurrentAccount'] = () => {}
+    h.appStore['refreshSelectedRepositoryAfterAccountChange'] = async () => {}
+    const repository = await h.register(source)
+    h.appStore['repositories'] = [repository]
+    h.appStore['selectedRepository'] = repository
+
+    let pendingRefresh: Promise<void> = Promise.resolve()
+    const originalRefresh = h.assisted.context.refreshAvailability.bind(
+      h.assisted.context
+    )
+    t.mock.method(
+      h.assisted.context,
+      'refreshAvailability',
+      (repositories: ReadonlyArray<typeof repository>) => {
+        pendingRefresh = originalRefresh(repositories)
+        return pendingRefresh
+      }
+    )
+
+    // Simulate startup state where account was hydrated from localStorage
+    // without isCopilotDesktopEnabled before _loadStatus ran.
+    const baseAccount = h.appStore['accounts'][0]
+    assert.ok(baseAccount !== undefined)
+    const unrefreshedAccount = new Account(
+      baseAccount.login,
+      baseAccount.endpoint,
+      baseAccount.token,
+      baseAccount.emails,
+      baseAccount.avatarURL,
+      baseAccount.id,
+      baseAccount.name,
+      baseAccount.plan,
+      undefined,
+      undefined,
+      baseAccount.features,
+      undefined
+    )
+    await h.stores.accountsStore.addAccount(unrefreshedAccount)
+    await pendingRefresh
+    await h.appStore['_loadStatus'](repository)
+    assert.strictEqual(
+      h.stores.repositoryStateCache.get(repository).changesState
+        .assistedCommitAvailable,
+      false
+    )
+
+    // Account refresh completes: assistedCommitAvailable should flip to true
+    // without another _loadStatus call.
+    await h.stores.accountsStore.addAccount(baseAccount)
+    await pendingRefresh
+    assert.strictEqual(
+      h.stores.repositoryStateCache.get(repository).changesState
+        .assistedCommitAvailable,
+      true
+    )
+
+    // Sign-out: assistedCommitAvailable should flip back to false.
+    await h.stores.accountsStore.removeAccount(baseAccount)
+    await pendingRefresh
+    assert.strictEqual(
+      h.stores.repositoryStateCache.get(repository).changesState
+        .assistedCommitAvailable,
+      false
+    )
   })
 })

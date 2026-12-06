@@ -695,4 +695,143 @@ describe('AppStore assisted commit recovery and refresh retry', () => {
       assistedCommitErrorCauses(outcome.error).includes(deferredFailure)
     )
   })
+
+  it('does not re-lock a settled presentation-only error or reject file inclusion while an ownerless diff reader is in flight', async t => {
+    const source = await seed(t, { first: 'before 1\n', second: 'before 2\n' })
+    await writeFile(join(source.path, 'first'), 'selected 1\n')
+    await writeFile(join(source.path, 'second'), 'selected 2\n')
+    const h = await createAssistedCommitRunHarness(t)
+    const repository = await h.register(source)
+    h.propose.mock.mockImplementation(async () => {
+      throw new Error('Synthetic settled planner error')
+    })
+    await h.dispatcher.createCopilotAssistedCommits(
+      repository,
+      h.request(repository)
+    )
+    const settled = h.state(repository).changesState.assistedCommit
+    assert.ok(
+      settled.kind === 'error' &&
+        settled.retry === null &&
+        settled.settling === false
+    )
+    const entered = deferred<void>()
+    const finish = deferred<void>()
+    const updateDiff = h.appStore['updateChangesWorkingDirectoryDiff'].bind(
+      h.appStore
+    )
+    let diffPromise: Promise<void> | undefined
+    h.appStore['updateChangesWorkingDirectoryDiff'] = repo => {
+      diffPromise = updateDiff(repo)
+      return diffPromise
+    }
+    const updateDiffCore = h.assisted.readers['updateDiffCore'].bind(
+      h.assisted.readers
+    )
+    let paused = false
+    h.assisted.readers['updateDiffCore'] = async (...args) => {
+      if (!paused) {
+        paused = true
+        entered.resolve()
+        await finish.promise
+      }
+      return updateDiffCore(...args)
+    }
+    const second = h
+      .state(repository)
+      .changesState.workingDirectory.files.find(file => file.path === 'second')
+    assert.ok(second)
+    const selecting = h.dispatcher.selectWorkingDirectoryFiles(repository, [
+      second,
+    ])
+    await entered.promise
+    try {
+      const duringRead = h.state(repository).changesState.assistedCommit
+      assert.ok(
+        duringRead.kind === 'error' &&
+          duringRead.retry === null &&
+          duringRead.settling === false
+      )
+      assert.strictEqual(h.state(repository).isCommitting, false)
+      assert.doesNotThrow(() => h.assisted.state.assertAvailable(repository))
+      await h.dispatcher.changeFileIncluded(repository, second, false)
+      h.dispatcher.dismissCopilotAssistedCommitError(repository, settled.runId)
+      assert.strictEqual(
+        h.state(repository).changesState.assistedCommit.kind,
+        'idle'
+      )
+    } finally {
+      finish.resolve()
+      await selecting
+      await diffPromise
+    }
+    const updatedSecond = h
+      .state(repository)
+      .changesState.workingDirectory.files.find(file => file.path === 'second')
+    assert.strictEqual(
+      updatedSecond?.selection.getSelectionType(),
+      DiffSelectionType.None
+    )
+  })
+
+  it('does not nest recovery-still-needs-attention errors across repeated failed retries', async t => {
+    const source = await seed(t, { one: 'before one\n', two: 'before two\n' })
+    await writeFile(join(source.path, 'one'), 'selected one\n')
+    await writeFile(join(source.path, 'two'), 'selected two\n')
+    const h = await createAssistedCommitRunHarness(t)
+    const repository = await h.register(source)
+    const realIndex = await indexPath(repository)
+    const originalIndex = await optionalBytes(realIndex)
+    assert.ok(originalIndex)
+    h.propose.mock.mockImplementation(async (_account, analysis) =>
+      splitResponse(analysis)
+    )
+    let interfered = false
+    const progress = h.assisted.context.progress.bind(h.assisted.context)
+    h.assisted.context.progress = async (run, event) => {
+      progress(run, event)
+      if (event.kind === 'committing' && event.index === 1) {
+        h.cancel(repository)
+      } else if (event.kind === 'rolling-back' && !interfered) {
+        interfered = true
+        await writeFile(
+          realIndex,
+          Buffer.concat([originalIndex, Buffer.from('external')])
+        )
+      }
+    }
+    const outcome = await h.dispatcher.createCopilotAssistedCommits(
+      repository,
+      h.request(repository)
+    )
+    assert.strictEqual(outcome.kind, 'error')
+    const firstState = h.state(repository).changesState.assistedCommit
+    assert.ok(firstState.kind === 'error' && firstState.retry === 'recovery')
+    const originalFailure = firstState.error
+
+    await h.dispatcher.retryCopilotAssistedCommitRecovery(
+      repository,
+      firstState.runId
+    )
+    await h.dispatcher.retryCopilotAssistedCommitRecovery(
+      repository,
+      firstState.runId
+    )
+    await h.dispatcher.retryCopilotAssistedCommitRecovery(
+      repository,
+      firstState.runId
+    )
+    const afterRetries = h.state(repository).changesState.assistedCommit
+    assert.ok(
+      afterRetries.kind === 'error' && afterRetries.retry === 'recovery'
+    )
+    const underlying = afterRetries.error.underlyingError
+    assert.ok(underlying instanceof AggregateError)
+    assert.strictEqual(
+      underlying.message,
+      'Assisted commit recovery still needs attention'
+    )
+    assert.strictEqual(underlying.errors.length, 2)
+    assert.strictEqual(underlying.errors[0], originalFailure)
+  })
 })

@@ -1,5 +1,48 @@
 {
   "releases": {
+    "3.7.3-beta1": [
+      "[Fixed] Copilot assisted commit mode now appears immediately after startup account refresh without requiring user interaction - #23286",
+      "[Fixed] Copilot assisted commits no longer deadlock during recovery when external Git processes transiently lock `index.lock` or refresh index stat-cache metadata - #23280",
+      "[Improved] Worktree dropdown items now display a tooltip with the full worktree name, path, and branch or commit - #23279"
+    ],
+    "3.7.2": [
+      "[Fixed] Eliminate input delay before committing, fetching, pulling, and pushing - #23219"
+    ],
+    "3.7.2-beta2": [
+      "[New] Optionally use Desktop-managed account identities as Git authorship defaults in external applications - #23250",
+      "[Added] Choose an account when creating a new repository - #23255"
+    ],
+    "3.7.2-beta1": [
+      "[New] Configure a separate commit name and email for each repository's assigned account without changing other Git applications - #23229",
+      "[Added] Choose which repositories use an account from the Accounts settings - #376",
+      "[Fixed] Checking for updates no longer gets stuck if fetching release notes fails - #23258",
+      "[Fixed] Prevent unnecessary crashes from ResizeObserver loop notifications and improve unknown crash diagnostics - #23228",
+      "[Fixed] Keep new commits visible without duplicate history rows after committing on a short branch - #23234",
+      "[Fixed] Eliminate input delay before committing, fetching, pulling, and pushing - #23219",
+      "[Improved] Improve Git checkout and SSH host handling - #23239",
+      "[Improved] Added Ctrl+P/N shortcuts for navigating lists on macOS - #21434. Thanks @jackfreem!"
+    ],
+    "3.7.1": [
+      "[Fixed] Improve protection against revoked certificate authorities - #23217",
+      "[Fixed] Commit-range and branch-comparison diffs ignore configured `diff.external` tools - #23214",
+      "[Fixed] Close CI popover when branch dropdown is clicked - #21865. Thanks @robbierotman!",
+      "[Fixed] Center access messages and buttons in Copilot settings - #23205",
+      "[Improved] Update Electron to v44.11.2, improving macOS auto-update reliability and overall app stability - #23217"
+    ],
+    "3.7.1-beta2": [
+      "[Added] Add support for Ctrl+P/N keyboard shortcuts to navigate lists on macOS - #21434. Thanks @jackfreem!",
+      "[Fixed] Keep commit history up to date instead of showing stale or duplicated commits when new commits arrive while history is loading - #23238",
+      "[Improved] Improve Git checkout and SSH host authenticity prompt handling - #23239"
+    ],
+    "3.7.1-beta1": [
+      "[New] Delegate splitting your changes into commits with Copilot assisted commits - #22991",
+      "[Added] Open repositories in the GitHub Copilot app from the Repository menu - #23185",
+      "[Fixed] Improve protection against revoked certificate authorities - #23217",
+      "[Fixed] Commit-range and branch-comparison diffs ignore configured `diff.external` tools - #23214",
+      "[Fixed] Close CI popover when branch dropdown is clicked - #21865. Thanks @robbierotman!",
+      "[Fixed] Center access messages and buttons in Copilot settings - #23205",
+      "[Fixed] Change `.node-version` link to relative path - #23165. Thanks @PtJade-Ceramic!"
+    ],
     "3.7.0": [
       "[New] Work with personal and work accounts side by side without signing out, with support for multiple accounts on GitHub.com and on the same GitHub Enterprise server - #3707",
       "[New] Open repositories in the GitHub Copilot app from the Repository menu - #23185",

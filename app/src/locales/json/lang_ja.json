@@ -41,17 +41,21 @@
     "check-out-2": "を確認してください。"
   },
   "account": {
+    "accounts": "アカウント",
+    "actions-aria-label": "@{{0}}へのアクション",
+    "actions-tooltip": "@{{0}} ヘのアクション",
+    "add-account": "アカウントの追加",
+    "add-account-darwin": "アカウントの追加",
+    "no-accounts": "どのアカウントにもサインインしていません。",
     "render-sign-in": "GitHub.comアカウントにサインインしてリポジトリにアクセスしてください。",
-    "render-sign-in-enterprise": "GitHub Enterprise を使用している場合は、サインインしてリポジトリにアクセスしてください。"
+    "sign-in-github-com": "GitHub.com",
+    "sign-in-github-enterprise": "GitHub Enterprise"
   },
   "account-picker": {
     "account": "アカウント",
     "choose-account": "アカウントを選択…",
     "choose-account-darwin": "アカウントを選択…",
     "content-title": "アカウントを選択"
-  },
-  "accounts": {
-    "add-dotcom-account": "GitHub.comアカウントを追加"
   },
   "acknowledgements": {
     "about-license-1": " ",
@@ -488,6 +492,7 @@
     "ignore": "無視",
     "learn-more": "詳細情報",
     "learn-more-about": "詳しくはコミットユーザーについてをご覧ください",
+    "managed-identity": "アカウントの管理対象コミットIDに含まれるメールアドレス (",
     "open-git-author": "アカウントの設定",
     "open-git-settings": "リポジトリの設定",
     "open-git-settings-darwin": "リポジトリの設定",
@@ -536,7 +541,9 @@
     "discard": "破棄",
     "do-not-show-message-again": "このメッセージを今後表示しない",
     "done": "完了",
+    "done-editing": "編集完了",
     "download": "{{0}}のダウンロード",
+    "edit": "編集",
     "email": "メールアドレス",
     "enterprise-address": "Enterpriseアドレス",
     "error": "エラー",
@@ -591,10 +598,6 @@
     "settings-name": "設定",
     "sign-in": "サインイン",
     "sign-in-darwin": "サインイン",
-    "sign-into-1": " ",
-    "sign-into-1-darwin": " ",
-    "sign-into-2": " にサインイン",
-    "sign-into-2-darwin": " にサインイン",
     "sign-out": "サインアウト",
     "sign-out-darwin": "サインアウト",
     "summary": "要約",
@@ -642,6 +645,13 @@
     "confirm-abort": "{{0}} の中止を確認",
     "confirm-abort-darwin": "{{0}} の中止を確認",
     "this-will-take-you-back": "中止することで元のブランチ状態に戻り、既に解決した競合は破棄されます。"
+  },
+  "confirm-account-sign-out": {
+    "clear-assignments": "リポジトリのアカウント割り当てをクリアする",
+    "description": "このアカウントを使用するよう設定を保持しておくか、あるいは設定をクリアして、次回サインインする際にこれらのリポジトリを利用するアカウントを選択できるようにします。",
+    "repository-count-plural": "@{{1}}において、{{2}}つのリポジトリが@{{0}}に割り当てられています。",
+    "repository-count-singular": "@{{1}}において、1つのリポジトリが@{{0}}に割り当てられています。",
+    "title": "@{{0}} からサインアウトしますか?"
   },
   "confirm-checkout-commit": {
     "checking-out-a-commit": "コミットをチェックアウトすると分離された HEAD が作成され、どのブランチにも存在しなくなります。 このコミットをチェックアウトしてもよろしいですか?",
@@ -1169,24 +1179,42 @@
     "author": "アカウント",
     "cache-git-hook-env-variables": "Gitフックの環境変数をキャッシュする",
     "cache-hook-env-description": "パフォーマンスを向上させるために、フックの環境変数をキャッシュします。フックが頻繁に変更される環境変数に依存している場合は無効にしてください。",
+    "commit-identity-desktop-description": "コミットにリポジトリに割り当てられたアカウントに設定されているID情報を使用します。割り当てられていないリポジトリに対しては、引き続きGitの設定が使用されます。",
+    "commit-identity-git-description": "コミットにはリポジトリ固有の設定を含め、Gitに登録されている名前とメールアドレスが使用されます。ここでの変更は、他のアプリケーションも参照するグローバルなGit設定に反映されます。",
+    "commit-identity-management": "コミット名とメールアドレス",
+    "custom": "プロフィールから修正",
     "default-branch": "デフォルトブランチ",
     "default-branch-name-for-new-repositories": "新しいリポジトリのデフォルトのブランチ名",
     "display-escaped-non-ascii-characters": "非ASCII文字をエスケープして表示する\n(日本語環境ではOFFでの使用を推奨します)",
+    "done-editing-global-git-identity": "グローバルなGit IDの編集を完了しました",
+    "edit-global-git-identity": "グローバルなGit IDを編集する",
     "edit-your-global-git-config-1": "これらの設定は、",
     "edit-your-global-git-config-2": "グローバル向け Git 構成ファイルを編集",
     "edit-your-global-git-config-3": "することになります。",
     "enable-paths-lt-260-characters": "Windowsで260文字を超えるパスを有効にする",
+    "external-authorship-description": "ここで指定したID情報は、GitHub Desktopで管理されるリポジト(リンクされたワークツリーを含む)におけるGitのデフォルト設定として使用されます。ただし、リポジトリ固有のGit設定が優先されます。この機能をオフにした場合、これらのID情報はGitHub Desktop内でのみ使用されます。",
+    "from-your-profile": "プロフィールから取得",
     "generates-comments-using-copilot": "GitHub Desktopは、Copilotのクレジットを使用してコミットコメントを生成します。Copilotのクォータは {{0}} にリセットされます。",
     "gitHub-default-branch-description-1": "GitHub のデフォルトのブランチ名は ",
     "gitHub-default-branch-description-2": "です。 ",
     "gitHub-default-branch-description-3": " ワークフローが異なったり統合する過程で ",
     "gitHub-default-branch-description-4": " という過去のデフォルトのブランチ名が依然として必要なため、これを変更することが必要になる場合があります。",
+    "global-git-configuration": "グローバルの Git構成",
     "hooks": "フック",
     "load-git-hook-env-from-shell": "シェルからGitフック環境変数を読み込む",
+    "loading-git-configuration": "Git構成を読み込んでいます...",
+    "manage-external-applications": "外部アプリケーションの著者権限を管理する",
+    "needs-a-valid-name-and-email": "有効な名前とメールアドレスが必要です",
+    "no-email": "メールアドレスが入力されていません",
+    "no-managed-identities": "アカウントにサインインして、そのコミットIDを設定してください。",
+    "no-name": "名前が入力されていません",
     "other-settings": "その他",
     "settings-related-to-the-path": "パスに関する設定",
     "shell-to-use-when-loading-env": "環境をロードするときに使用するシェル",
     "show-copilot-information": "Copilot使用状況",
+    "signed-out": "サインアウト",
+    "use-git-configuration": "Gitの設定を使用する",
+    "use-separate-identity": "各アカウントに別のIDを使用する",
     "when-enabled-attempt-to-load-env-variables": "有効にすると、GitHub Desktop は Git フックの実行時にシェルから環境変数を読み込みます。これは、Gitフックがシェル設定ファイルで設定された環境変数に依存している場合に便利です。nvm、rbenv、asdf などのバージョン管理ツールで一般的に使われている方法です。"
   },
   "git-config": {
@@ -1260,7 +1288,6 @@
     "install-editor-name": "{{0}} をインストールしますか?",
     "learn-more-about-copilot-1": "GitHub Copilot についての詳細はこちら",
     "learn-more-about-copilot-2": "。",
-    "no-editors-found": "エディターが見つかりませんでした。 ",
     "no-other-editors-found": "他のエディターは見つかりませんでした。 ",
     "shell": "シェル"
   },
@@ -1296,6 +1323,29 @@
     "error": {
       "the-editor-could-not-be-found": "エディター '{{0}}' が見つかりませんでした。{{1}} を開いて使用可能なエディターを選択してください。"
     }
+  },
+  "manage-account-repositories-dialog": {
+    "assign-selected": "選択項目を割り当て",
+    "description": "{{0}} 上のリポジトリで、GitHub API リクエストおよび HTTPS 認証に @{{1}} を使用するものを選択してください。なお、この操作によって Gitのリモート設定、作成者名、メールアドレスが変更されることはありません。",
+    "filter": "リポジトリのフィルター",
+    "n-of-n-selected": "{{0}}/{{1}} 選択中",
+    "no-matches": "フィルターに一致するリポジトリがありません。",
+    "other-account": "@{{0}}",
+    "repositories": "{{0}} 上のリポジトリ",
+    "select-all": "すべて選択",
+    "select-none": "選択解除",
+    "signed-out": "@{{0}} (サインアウト)",
+    "this-account": "@{{0}} (このアカウント)",
+    "title": "@{{0}} のリポジトリ管理",
+    "unassigned": "未設定",
+    "unselecting-a-repository-assigned": "@{{0}} からリポジトリを選択解除すると、GitHub API リクエストと HTTPS 認証に使用されなくなります。"
+  },
+  "managed-commit-identity": {
+    "email-invalid": "メールアドレスには特殊文字や改行コードを含められません。",
+    "email-required": "メールアドレスを入力してください。",
+    "name-invalid": "名前は句読点のみで構成することはできません。",
+    "name-line-breaks": "名前には特殊文字や改行コードを含められません。",
+    "name-required": "名前を入力してください。"
   },
   "menu": {
     "add-local-repository": "ローカルリポジトリの追加(&L)…",
@@ -1383,6 +1433,8 @@
     "hide-toggle-changes-filter": "フィルターを非表示にする(&G)",
     "install": "インストール",
     "install-command-line-tool": "コマンドラインツール追加…",
+    "manage-repositories": "リポジトリの管理…",
+    "manage-repositories-darwin": "リポジトリの管理…",
     "merge-into-branch": "現在のブランチにマージ(&M)…",
     "merge-into-branch-darwin": "現在のブランチにマージ…",
     "minimize-darwin": "最小化",
@@ -1986,7 +2038,9 @@
   },
   "repository-settings": {
     "account": "アカウント",
-    "account-description": "GitHub APIリクエストおよびHTTPS認証に使用されるアカウントです。これによってGitの作成者名やメールアドレスが変更されることはありません。",
+    "account-description-1": "GitHub APIリクエストおよびHTTPS認証に使用されるアカウントです。",
+    "account-description-desktop": "これによってGitHub Desktopで使用されるコミットIDも選択されます。",
+    "account-description-other": "これによってGitの作成者名やメールアドレスが変更されることはありません。",
     "account-none": "なし（未割り当て）",
     "fork-behavior": "フォークの動作",
     "fork-behavior-darwin": "フォークの動作",
