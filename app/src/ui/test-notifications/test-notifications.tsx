@@ -31,6 +31,7 @@ import {
 } from 'desktop-notifications'
 import { LinkButton } from '../lib/link-button'
 import { t } from 'i18next'
+import { openNotificationSettings } from '../main-process-proxy'
 
 enum TestNotificationType {
   PullRequestReview,
@@ -220,7 +221,7 @@ export class TestNotifications extends React.Component<
         <>
           <span className="warning-icon">⚠️</span> GitHub Desktop has no
           permission to display notifications. Please, enable them in the{' '}
-          <LinkButton uri={notificationSettingsURL}>
+          <LinkButton onClick={openNotificationSettings}>
             Notifications Settings
           </LinkButton>
           .
@@ -235,7 +236,7 @@ export class TestNotifications extends React.Component<
     return (
       <>
         Make sure notifications are {verb} for GitHub Desktop in the{' '}
-        <LinkButton uri={notificationSettingsURL}>
+        <LinkButton onClick={openNotificationSettings}>
           Notifications Settings
         </LinkButton>
         .

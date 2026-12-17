@@ -337,8 +337,15 @@ export class ManageAccountRepositoriesDialog extends React.Component<
             'manage-account-repositories-dialog.description',
             `Choose the repositories on {{0}} that should use
             @{{1}} for GitHub API requests and HTTPS authentication.
-            This does not change your Git remotes, author name, or email.`,
+            This does not change your Git remotes.`,
             { 0: account.friendlyEndpoint, 1: account.login }
+          )}
+          {t(
+            'manage-account-repositories-dialog.description-2',
+            ` If you&apos;ve configured a separate commit 
+            name and email for each account in Git settings, this
+            also determines the name and email used for commits in these
+            repositories.`
           )}
         </p>
         <TextBox

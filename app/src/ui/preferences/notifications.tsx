@@ -9,6 +9,7 @@ import {
 } from 'desktop-notifications'
 import {
   getNotificationsPermission,
+  openNotificationSettings,
   requestNotificationsPermission,
 } from '../main-process-proxy'
 import { t } from 'i18next'
@@ -140,7 +141,7 @@ export class Notifications extends React.Component<
             ` GitHub Desktop has no permission to display notifications. 
                 Please, enable them in the `
           )}
-          <LinkButton uri={notificationSettingsURL}>
+          <LinkButton onClick={openNotificationSettings}>
             {t(
               'notifications.notifications-settings',
               'Notifications Settings'
@@ -162,7 +163,7 @@ export class Notifications extends React.Component<
           ` Make sure notifications are {{0}} for GitHub Desktop in the `,
           { 0: verb }
         )}
-        <LinkButton uri={notificationSettingsURL}>
+        <LinkButton onClick={openNotificationSettings}>
           {t('notifications.notifications-settings', 'Notifications Settings')}
         </LinkButton>
         {t('notifications.make-sure-notifications-2', '.', { 0: verb })}

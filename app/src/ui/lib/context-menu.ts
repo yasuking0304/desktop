@@ -24,7 +24,7 @@ export const DefaultEditorLabel = __DARWIN__
 export const DefaultShellLabel = __DARWIN__ ? 'Open in Shell' : 'Open in shell'
 
 export const RevealInFileManagerLabel = __DARWIN__
-  ? t('menu.show-in-finger', 'Reveal in Finder')
+  ? t('menu.show-in-finder', 'Reveal in Finder')
   : __WIN32__
   ? t('menu.show-in-explorer', 'Show in Explorer')
   : t('menu.show-in-file-manager', 'Show in your File Manager')
@@ -36,10 +36,3 @@ export const TrashNameLabel = __WIN32__
 export const OpenWithDefaultProgramLabel = __DARWIN__
   ? t('menu.open-default-program-darwin', 'Open with Default Program')
   : t('menu.open-default-program', 'Open with default program')
-
-export function isSafeFileExtension(extension: string): boolean {
-  if (__WIN32__) {
-    return RestrictedFileExtensions.indexOf(extension.toLowerCase()) === -1
-  }
-  return true
-}

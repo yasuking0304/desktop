@@ -1,9 +1,9 @@
-import { Menu, shell, app, BrowserWindow } from 'electron'
+import { Menu, app, BrowserWindow } from 'electron'
 import { ensureItemIds } from './ensure-item-ids'
 import { MenuEvent } from './menu-event'
 import { truncateWithEllipsis } from '../../lib/truncate-with-ellipsis'
 import { getLogDirectoryPath } from '../../lib/logging/get-log-path'
-import { UNSAFE_openDirectory } from '../shell'
+import { openInBrowser, UNSAFE_openDirectory } from '../shell'
 import { MenuLabelsEvent } from '../../models/menu-labels'
 import * as ipcWebContents from '../ipc-webcontents'
 import { mkdir } from 'fs/promises'
@@ -669,8 +669,7 @@ export function buildDefaultMenuTemplate({
       ? t('menu.report-issue-darwin', 'Report Issue…')
       : t('menu.report-issue', 'Report issue…'),
     click() {
-      shell
-        .openExternal(
+      openInBrowser(
           __LINUX__
             ? t(
                 'url.github-desktop-issue-linux',
@@ -681,7 +680,6 @@ export function buildDefaultMenuTemplate({
                 'https://github.com/yasuking0304/desktop/issues/new/choose'
               )
         )
-        .catch(err => log.error('Failed opening issue creation page', err))
     },
   }
 
@@ -690,22 +688,16 @@ export function buildDefaultMenuTemplate({
       ? t('menu.contact-github-support-darwin', 'Contact GitHub Support…')
       : t('menu.contact-github-support', '&Contact GitHub support…'),
     click() {
-      shell
-        .openExternal(
-          `https://github.com/contact?from_desktop_app=1&app_version=${app.getVersion()}`
-        )
-        .catch(err => log.error('Failed opening contact support page', err))
+      openInBrowser(
+        `https://github.com/contact?from_desktop_app=1&app_version=${app.getVersion()}`
+      )
     },
   }
 
   const showUserGuides: Electron.MenuItemConstructorOptions = {
     label: t('menu.show-user-guides', 'Show User Guides'),
     click() {
-      shell
-        .openExternal(
-          t('url.show-user-guides', 'https://docs.github.com/en/desktop')
-        )
-        .catch(err => log.error('Failed opening user guides page', err))
+      openInBrowsert('url.show-user-guides', 'https://docs.github.com/en/desktop')
     },
   }
 
@@ -714,14 +706,12 @@ export function buildDefaultMenuTemplate({
       ? t('menu.show-keyboard-shortcuts-darwin', 'Show Keyboard Shortcuts')
       : t('menu.show-keyboard-shortcuts', 'Show keyboard shortcuts'),
     click() {
-      shell
-        .openExternal(
+      openInBrowser(
           t(
             'url.keyboard-shortcuts',
             'https://docs.github.com/en/desktop/installing-and-configuring-github-desktop/overview/keyboard-shortcuts'
           )
         )
-        .catch(err => log.error('Failed opening keyboard shortcuts page', err))
     },
   }
 

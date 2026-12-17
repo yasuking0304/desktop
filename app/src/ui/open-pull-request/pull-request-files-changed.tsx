@@ -14,10 +14,10 @@ import {
   CopyFilePathLabel,
   CopyRelativeFilePathLabel,
   DefaultEditorLabel,
-  isSafeFileExtension,
   OpenWithDefaultProgramLabel,
   RevealInFileManagerLabel,
 } from '../lib/context-menu'
+import { getDefaultFileAction } from '../lib/default-file-action'
 import { revealInFileManager } from '../../lib/app-shell'
 import { writeClipboardText } from '../main-process-proxy'
 import { IConstrainedValue } from '../../lib/app-state'
@@ -86,14 +86,6 @@ export class PullRequestFilesChanged extends React.Component<
 
   private onOpenFile = (path: string) => {
     const fullPath = Path.join(this.props.repository.path, path)
-    this.onOpenBinaryFile(fullPath)
-  }
-
-  /**
-   * Opens a binary file in an the system-assigned application for
-   * said file type.
-   */
-  private onOpenBinaryFile = (fullPath: string) => {
     openFile(fullPath, this.props.dispatcher)
   }
 
@@ -182,8 +174,7 @@ export class PullRequestFilesChanged extends React.Component<
 
     const { externalEditorLabel, dispatcher } = this.props
 
-    const extension = Path.extname(file.path)
-    const isSafeExtension = isSafeFileExtension(extension)
+    const canOpenWithDefaultProgram = getDefaultFileAction(fullPath) === 'open'
     const openInExternalEditor =
       externalEditorLabel !== undefined
         ? t(
@@ -209,7 +200,7 @@ export class PullRequestFilesChanged extends React.Component<
       {
         label: OpenWithDefaultProgramLabel,
         action: () => this.onOpenFile(file.path),
-        enabled: isSafeExtension && fileExistsOnDisk,
+        enabled: canOpenWithDefaultProgram && fileExistsOnDisk,
       },
       { type: 'separator' },
       {
@@ -319,7 +310,6 @@ export class PullRequestFilesChanged extends React.Component<
         hideWhitespaceInDiff={hideWhitespaceInDiff}
         showSideBySideDiff={showSideBySideDiff}
         showDiffCheckMarks={false}
-        onOpenBinaryFile={this.onOpenBinaryFile}
         onChangeImageDiffType={this.onChangeImageDiffType}
         onHideWhitespaceInDiffChanged={this.onHideWhitespaceInDiffChanged}
       />

@@ -17,6 +17,7 @@ import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
 import { Dispatcher } from '../dispatcher'
 import { Button } from '../lib/button'
 import { t } from 'i18next'
+import { Ref } from '../lib/ref'
 
 interface IRepositoryAccountDialogProps {
   readonly repository: RepositoryWithGitHubRepository
@@ -51,6 +52,10 @@ export class RepositoryAccountDialog extends React.Component<
 
   private get endpoint() {
     return this.props.repository.gitHubRepository.endpoint
+  }
+
+  private get repositoryFullName() {
+    return this.props.repository.gitHubRepository.fullName
   }
 
   private get accounts() {
@@ -116,7 +121,7 @@ export class RepositoryAccountDialog extends React.Component<
     return (
       <>
         <p>
-          {this.props.repository.name} is assigned to @
+          <Ref>{this.repositoryFullName}</Ref> is assigned to @
           {this.props.repository.login} on {friendlyEndpoint}. Sign in to
           continue using this account.
         </p>
@@ -140,7 +145,7 @@ export class RepositoryAccountDialog extends React.Component<
             'repository-account-dialog.choose-account',
             `Choose the account to use for GitHub API requests and HTTPS authentication
              for {{0}} on {{1}}. This does not change your Git author name or email.`,
-            { 0: this.props.repository.name, 1: friendlyEndpoint }
+            { 0: this.repositoryFullName, 1: friendlyEndpoint }
           )}
         </p>
         <AccountPicker
