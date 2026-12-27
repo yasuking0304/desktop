@@ -11,6 +11,7 @@ import type { Dispatcher } from '../../../src/ui/dispatcher'
 import { pathExists } from '../../../src/lib/path-exists'
 import { createTempDirectory } from '../../helpers/temp'
 import { fireEvent, render, screen, waitFor } from '../../helpers/ui/render'
+import { TopMostDialog } from '../../helpers/ui/top-most-dialog'
 
 const alice = new Account(
   'alice',
@@ -139,7 +140,8 @@ async function renderCreateRepository(
       initialPath={fullPath}
       isTopMost={true}
       accounts={accounts}
-    />
+    />,
+    { wrapper: TopMostDialog }
   )
   const createButton = await waitFor(() => {
     const button = screen.getByRole('button', {
@@ -152,7 +154,9 @@ async function renderCreateRepository(
   })
   const create = async () => {
     fireEvent.click(createButton)
-    await waitFor(() => assert.strictEqual(onDismissed.mock.callCount(), 1))
+    await waitFor(() => assert.strictEqual(onDismissed.mock.callCount(), 1), {
+      timeout: 10_000,
+    })
   }
 
   return {

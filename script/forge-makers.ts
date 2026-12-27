@@ -77,7 +77,7 @@ export function getWindowsInstallerOptions(): Omit<
     title: productName,
     setupExe: getWindowsStandaloneName(),
     setupMsi: getWindowsInstallerName(),
-    noMsi: false,
+    noMsi: process.env.DESKTOP_SKIP_MSI === '1',
   }
 
   if (shouldMakeDelta()) {
