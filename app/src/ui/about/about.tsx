@@ -248,7 +248,7 @@ export class About extends React.Component<IAboutProps> {
   }
 
   private renderUpdateErrors() {
-    if (__LINUX__) {
+    if (__LINUX__ || __UNOFFICIAL__) {
       return null
     }
 

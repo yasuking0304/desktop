@@ -475,6 +475,7 @@
     "protected-branch-1": " ",
     "protected-branch-2": "는 보호된 지점입니다.",
     "protected-branch-3": "하시겠습니까?",
+    "push-after-committing": "커밋 후 푸시하기",
     "remove-co-authors": "협업자 삭제",
     "remove-co-authors-darwin": "협업자 삭제",
     "select-files-to-commit": "커밋할 파일을 하나 이상 선택하세요",
