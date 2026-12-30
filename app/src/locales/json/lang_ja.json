@@ -475,6 +475,7 @@
     "protected-branch-1": " ",
     "protected-branch-2": " は保護されたブランチです。",
     "protected-branch-3": "をしますか?",
+    "push-after-committing": "コミット後にプッシュする",
     "remove-co-authors": "コラボレーターの削除",
     "remove-co-authors-darwin": "コラボレーターの削除",
     "select-files-to-commit": "コミットするファイルを 1つ以上選択してください",

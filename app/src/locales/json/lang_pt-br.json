@@ -475,6 +475,7 @@
     "protected-branch-1": " ",
     "protected-branch-2": " is a protected branch. Want to ",
     "protected-branch-3": "?",
+    "push-after-committing": "Push after committing",
     "remove-co-authors": "Remove co-authors",
     "remove-co-authors-darwin": "Remove Co-Authors",
     "select-files-to-commit": "Select one or more files to commit",

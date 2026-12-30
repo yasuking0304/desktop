@@ -1556,7 +1556,10 @@ export class CommitMessage extends React.Component<
           this.props.canPushAfterCommit !== false &&
           this.props.commitToAmend === null &&
           !this.props.repository.isTutorialRepository,
-        label: 'Push after committing',
+        label: t(
+          'commit-message.push-after-committing',
+          'Push after committing'
+        ),
         action: this.onPushAfterCommitChanged,
       })
     }

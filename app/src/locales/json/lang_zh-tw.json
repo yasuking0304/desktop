@@ -475,6 +475,7 @@
     "protected-branch-1": " ",
     "protected-branch-2": " 是受保護的分支。想存取 ",
     "protected-branch-3": "嗎?",
+    "push-after-committing": "提交後推送",
     "remove-co-authors": "刪除共同作者",
     "remove-co-authors-darwin": "刪除共同作者",
     "select-files-to-commit": "選擇要提交的一個或多個檔案",
