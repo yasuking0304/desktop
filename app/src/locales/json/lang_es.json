@@ -452,6 +452,8 @@
     "conventional-commits-support": "Copilot generated in Commits Convencionales format",
     "conventional-commits-support-darwin": "Copilot generated in Commits Convencionales format",
     "copilot": "Copilot",
+    "copilot-splits-changes-into-commits": "Copilot splits the selected changes into commits and writes their messages.",
+    "copilot-with-copilot": "Commit with Copilot",
     "disable-commit-spellcheck": "Disable commit spellcheck",
     "disable-commit-spellcheck-darwin": "Disable Commit Spellcheck",
     "do-not-have-write-access-to-1": "You don't have write access to ",
@@ -482,7 +484,8 @@
     "will-modify-your-most-recent-commit-1": "Your changes will modify your ",
     "will-modify-your-most-recent-commit-2": "most recent commit",
     "will-modify-your-most-recent-commit-3": ". ",
-    "will-modify-your-most-recent-commit-4": " to make these changes as a new commit."
+    "will-modify-your-most-recent-commit-4": " to make these changes as a new commit.",
+    "write-commit-message-yourself": "Write the commit summary and description yourself."
   },
   "commit-message-avatar": {
     "committing-as": "Committing as {{0}}",

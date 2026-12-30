@@ -97,14 +97,19 @@ const commitModeOptions: ReadonlyArray<
 > = [
   {
     id: 'manual',
-    label: 'Commit',
-    description: 'Write the commit summary and description yourself.',
+    label: t('commit-message.commit', 'Commit'),
+    description: t(
+      'commit-message.write-commit-message-yourself',
+      'Write the commit summary and description yourself.'
+    ),
   },
   {
     id: 'copilot',
-    label: 'Commit with Copilot',
-    description:
-      'Copilot splits the selected changes into commits and writes their messages.',
+    label: t('commit-message.copilot-with-copilot', 'Commit with Copilot'),
+    description: t(
+      'commit-message.copilot-splits-changes-into-commits',
+      'Copilot splits the selected changes into commits and writes their messages.'
+    ),
   },
 ]
 
@@ -1560,12 +1565,9 @@ export class CommitMessage extends React.Component<
       type: 'checkbox',
       checked: this.props.skipCommitHooks,
       enabled: !this.isBusy,
-        label: __DARWIN__
-          ? t(
-              'commit-message.bypass-commit-hooks-darwin',
-              'Bypass Commit Hooks'
-            )
-          : t('commit-message.bypass-commit-hooks', 'Bypass Commit hooks'),
+      label: __DARWIN__
+        ? t('commit-message.bypass-commit-hooks-darwin', 'Bypass Commit Hooks')
+        : t('commit-message.bypass-commit-hooks', 'Bypass Commit hooks'),
       action: () => {
         this.updateCommitOptions({
           skipCommitHooks: !this.props.skipCommitHooks,
