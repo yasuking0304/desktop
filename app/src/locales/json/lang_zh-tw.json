@@ -488,7 +488,7 @@
     "write-commit-message-yourself": "自行撰寫投稿摘要與說明。"
   },
   "commit-message-avatar": {
-    "committing-as": "Committing as {{0}}",
+    "committing-as": "以 {{0}} 身分提交",
     "email": "Email: {{0}}",
     "for-your-repository": "for your repository",
     "git-settings": "{{0}} > Git > 帳戶",
